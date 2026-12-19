@@ -172,8 +172,17 @@ const CategoryTabs: React.FC<CategoryTabsProps> = ({
               const isDragOver = dragOverIndex === index;
               
               return (
-                <button
+                <div
                   key={category}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={category}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      onCategorySelect(category);
+                    }
+                  }}
                   draggable={isStoreOwner}
                   onDragStart={(e) => handleDragStart(e, index)}
                   onDragOver={(e) => handleDragOver(e, index)}
@@ -261,7 +270,7 @@ const CategoryTabs: React.FC<CategoryTabsProps> = ({
                   >
                     {category}
                   </span>
-                </button>
+                </div>
               );
             })}
           </div>

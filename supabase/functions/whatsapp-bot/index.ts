@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { parseStoreCommand } from "./commands.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -149,17 +150,6 @@ async function getUserEmail(userId: string): Promise<string | null> {
   const { data, error } = await supabase.auth.admin.getUserById(userId);
   if (error || !data.user) return null;
   return data.user.email || null;
-}
-
-// ========== أوامر إدارة المتجر المحددة ==========
-function parseUserMessage(message: string, _userId: string) {
-  const text = message.trim();
-  const commands: Record<string, string> = {
-    "مساعدة": "help", "/help": "help", "اعرض منتجاتي": "list_products",
-    "اعرض تصنيفاتي": "list_categories", "معلومات متجري": "store_info",
-    "تسجيل خروج": "logout",
-  };
-  return { action: commands[text] ?? "unknown", params: {} };
 }
 
 // ========== تنفيذ الإجراءات ==========
@@ -399,7 +389,7 @@ serve(async (req) => {
 
     // 4. الجلسة مصادق عليها → تنفيذ الأوامر
     await updateSessionActivity(cleanPhone);
-    const { action, params } = await parseUserMessage(message, user.id);
+    const { action, params } = parseStoreCommand(message);
     console.log('Action:', action, 'Params:', params);
 
     const responseMessage = await executeAction(action, params || {}, user.id, cleanPhone);
