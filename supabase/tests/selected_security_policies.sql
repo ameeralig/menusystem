@@ -1,11 +1,7 @@
 -- Read-only regression checks; every row must report passed=true.
-SELECT 'conversation lookup scope' AS rule,
-  EXISTS (SELECT 1 FROM pg_proc WHERE oid = 'public.update_ai_conversation_updated_at()'::regprocedure
-    AND proconfig @> ARRAY['search_path=""']) AS passed
-UNION ALL
-SELECT 'private profiles have no public read policy',
+SELECT 'private profiles have no public read policy' AS rule,
   NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='profiles'
-    AND cmd IN ('SELECT','ALL') AND qual='true')
+    AND cmd IN ('SELECT','ALL') AND qual='true') AS passed
 UNION ALL
 SELECT 'public profile response excludes private fields',
   pg_get_function_result('public.get_public_store_profiles(uuid[])'::regprocedure)
@@ -16,11 +12,10 @@ SELECT 'direct visit count mutations are not public',
     AND (qual='true' OR with_check='true') AND roles && ARRAY['public','anon','authenticated']::name[])
 UNION ALL
 SELECT 'service operations are service-only',
-  (SELECT count(*)=7 AND bool_and(roles=ARRAY['service_role']::name[]) FROM pg_policies
+  (SELECT count(*)=6 AND bool_and(roles=ARRAY['service_role']::name[]) FROM pg_policies
     WHERE schemaname='public' AND (tablename,policyname) IN (
       ('employee_daily_sales','Service role can insert sales records'),
       ('employee_daily_sales','Service role can delete old records'),
-      ('customer_ai_messages','Service role can insert AI messages'),
       ('whatsapp_sessions','Service role can manage all sessions'),
       ('password_reset_otps','Allow updating OTP attempts and status'),
       ('password_reset_otps','Anyone can create OTPs'),

@@ -87,16 +87,6 @@ const StoreStatsCard: React.FC<StoreStatsCardProps> = ({
       value: stats.newProducts,
       icon: Sparkles,
     },
-    {
-      title: "عجلة الحظ",
-      value: stats.wheelSpins,
-      icon: RotateCcw,
-    },
-    {
-      title: "رسائل الذكاء",
-      value: stats.aiMessages,
-      icon: Sparkles,
-    },
   ];
 
   if (!isOpen || !mounted) return null;

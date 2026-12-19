@@ -33,11 +33,7 @@ verify_jwt = false
 [functions."calculate-daily-sales"]
 verify_jwt = false
 
-[functions."ai-product-assistant"]
-verify_jwt = true
 
-[functions."customer-ai-assistant"]
-verify_jwt = false
 
 [functions."whatsapp-bot"]
 verify_jwt = false
@@ -57,11 +53,7 @@ verify_jwt = false
 [functions."migrate-shared-images-to-r2"]
 verify_jwt = false
 
-[functions."generate-category-image"]
-verify_jwt = true
 
-[functions."generate-product-image"]
-verify_jwt = true
 
 [functions."telegram-link-manage"]
 verify_jwt = true
@@ -69,5 +61,3 @@ verify_jwt = true
 [functions."telegram-webhook"]
 verify_jwt = false
 
-[functions."telegram-ai-agent"]
-verify_jwt = false

@@ -1,6 +1,6 @@
 // Service Worker - PWA مع تخزين مؤقت للعمل بدون إنترنت
-const CACHE_NAME = 'qrmenu-pwa-v3';
-const STATIC_CACHE = 'qrmenu-static-v3';
+const CACHE_NAME = 'qrmenu-pwa-v4';
+const STATIC_CACHE = 'qrmenu-static-v4';
 
 // الملفات الأساسية التي نخزنها مسبقاً
 const PRECACHE_URLS = [

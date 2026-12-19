@@ -11,7 +11,6 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const wawpAccessToken = Deno.env.get('WAWP_ACCESS_TOKEN')!;
 const wawpInstanceId = Deno.env.get('WAWP_INSTANCE_ID')!;
-const lovableApiKey = Deno.env.get('LOVABLE_API_KEY')!;
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -152,88 +151,15 @@ async function getUserEmail(userId: string): Promise<string | null> {
   return data.user.email || null;
 }
 
-// ========== تحليل الرسالة بالذكاء الاصطناعي ==========
-async function parseUserMessage(message: string, _userId: string) {
-  const systemPrompt = `أنت مساعد ذكي لإدارة متجر إلكتروني عبر واتساب.
-مهمتك تحليل رسائل المستخدم وتحديد الإجراء المطلوب.
-
-الإجراءات المتاحة:
-1. add_product - إضافة منتج جديد (يتطلب: name, price, category اختياري)
-2. update_product - تعديل منتج (يتطلب: product_name, وأي من: new_name, new_price, new_description)
-3. delete_product - حذف منتج (يتطلب: product_name)
-4. list_products - عرض قائمة المنتجات
-5. add_category - إضافة تصنيف (يتطلب: name)
-6. list_categories - عرض التصنيفات
-7. store_info - عرض معلومات المتجر
-8. logout - تسجيل الخروج
-9. help - عرض المساعدة
-10. unknown - الرسالة غير مفهومة
-
-حلل الرسالة وأرجع الإجراء المطلوب.`;
-
-  try {
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${lovableApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: message },
-        ],
-        tools: [{
-          type: 'function',
-          function: {
-            name: 'execute_action',
-            description: 'تنفيذ الإجراء المحدد',
-            parameters: {
-              type: 'object',
-              properties: {
-                action: {
-                  type: 'string',
-                  enum: ['add_product', 'update_product', 'delete_product', 'list_products', 'add_category', 'list_categories', 'store_info', 'logout', 'help', 'unknown'],
-                },
-                params: {
-                  type: 'object',
-                  properties: {
-                    name: { type: 'string' },
-                    price: { type: 'number' },
-                    category: { type: 'string' },
-                    product_name: { type: 'string' },
-                    new_name: { type: 'string' },
-                    new_price: { type: 'number' },
-                    new_description: { type: 'string' },
-                  },
-                },
-              },
-              required: ['action'],
-            },
-          },
-        }],
-        tool_choice: { type: 'function', function: { name: 'execute_action' } },
-      }),
-    });
-
-    if (!response.ok) {
-      console.error('AI API error:', response.status, await response.text());
-      return { action: 'unknown', params: {} };
-    }
-
-    const data = await response.json();
-    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    if (toolCall) {
-      const args = JSON.parse(toolCall.function.arguments);
-      console.log('Parsed action:', args);
-      return args;
-    }
-    return { action: 'unknown', params: {} };
-  } catch (error) {
-    console.error('Error parsing message:', error);
-    return { action: 'unknown', params: {} };
-  }
+// ========== أوامر إدارة المتجر المحددة ==========
+function parseUserMessage(message: string, _userId: string) {
+  const text = message.trim();
+  const commands: Record<string, string> = {
+    "مساعدة": "help", "/help": "help", "اعرض منتجاتي": "list_products",
+    "اعرض تصنيفاتي": "list_categories", "معلومات متجري": "store_info",
+    "تسجيل خروج": "logout",
+  };
+  return { action: commands[text] ?? "unknown", params: {} };
 }
 
 // ========== تنفيذ الإجراءات ==========

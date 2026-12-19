@@ -14,177 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      ai_conversations: {
-        Row: {
-          created_at: string | null
-          id: string
-          title: string | null
-          updated_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: string
-          title?: string | null
-          updated_at?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          title?: string | null
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      ai_credit_packages: {
-        Row: {
-          created_at: string
-          display_order: number
-          id: string
-          is_active: boolean
-          messages: number
-          name: string
-          price_iqd: number
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_active?: boolean
-          messages: number
-          name: string
-          price_iqd: number
-        }
-        Update: {
-          created_at?: string
-          display_order?: number
-          id?: string
-          is_active?: boolean
-          messages?: number
-          name?: string
-          price_iqd?: number
-        }
-        Relationships: []
-      }
-      ai_credit_purchases: {
-        Row: {
-          amount: number
-          approved_at: string | null
-          approved_by: string | null
-          created_at: string
-          id: string
-          note: string | null
-          package_id: string | null
-          payment_method: string
-          price_iqd: number | null
-          receipt_url: string | null
-          status: string
-          stripe_session_id: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          approved_at?: string | null
-          approved_by?: string | null
-          created_at?: string
-          id?: string
-          note?: string | null
-          package_id?: string | null
-          payment_method?: string
-          price_iqd?: number | null
-          receipt_url?: string | null
-          status?: string
-          stripe_session_id?: string | null
-          user_id: string
-        }
-        Update: {
-          amount?: number
-          approved_at?: string | null
-          approved_by?: string | null
-          created_at?: string
-          id?: string
-          note?: string | null
-          package_id?: string | null
-          payment_method?: string
-          price_iqd?: number | null
-          receipt_url?: string | null
-          status?: string
-          stripe_session_id?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ai_credit_purchases_package_id_fkey"
-            columns: ["package_id"]
-            isOneToOne: false
-            referencedRelation: "ai_credit_packages"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      ai_messages: {
-        Row: {
-          content: string
-          conversation_id: string
-          created_at: string | null
-          id: string
-          metadata: Json | null
-          role: string
-        }
-        ComputedFields: never
-        Insert: {
-          content: string
-          conversation_id: string
-          created_at?: string | null
-          id?: string
-          metadata?: Json | null
-          role: string
-        }
-        Update: {
-          content?: string
-          conversation_id?: string
-          created_at?: string | null
-          id?: string
-          metadata?: Json | null
-          role?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ai_messages_conversation_id_fkey"
-            columns: ["conversation_id"]
-            isOneToOne: false
-            referencedRelation: "ai_conversations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      ai_user_credits: {
-        Row: {
-          balance: number
-          total_used: number
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          balance?: number
-          total_used?: number
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          balance?: number
-          total_used?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       api_keys: {
         Row: {
           api_key: string
@@ -275,31 +104,6 @@ export type Database = {
         }
         Relationships: []
       }
-      customer_ai_messages: {
-        Row: {
-          created_at: string | null
-          id: string
-          message: string
-          response: string
-          store_owner_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: string
-          message: string
-          response: string
-          store_owner_id: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          message?: string
-          response?: string
-          store_owner_id?: string
-        }
-        Relationships: []
-      }
       customer_profiles: {
         Row: {
           address: string | null
@@ -340,88 +144,6 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           updated_at?: string
-        }
-        Relationships: []
-      }
-      detective_players: {
-        Row: {
-          device_id: string
-          has_voted: boolean | null
-          id: string
-          joined_at: string | null
-          player_index: number | null
-          player_name: string
-          room_id: string
-          vote_target: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          device_id: string
-          has_voted?: boolean | null
-          id?: string
-          joined_at?: string | null
-          player_index?: number | null
-          player_name: string
-          room_id: string
-          vote_target?: string | null
-        }
-        Update: {
-          device_id?: string
-          has_voted?: boolean | null
-          id?: string
-          joined_at?: string | null
-          player_index?: number | null
-          player_name?: string
-          room_id?: string
-          vote_target?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "detective_players_room_id_fkey"
-            columns: ["room_id"]
-            isOneToOne: false
-            referencedRelation: "detective_rooms"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      detective_rooms: {
-        Row: {
-          created_at: string | null
-          difficulty: string | null
-          expires_at: string | null
-          game_data: Json | null
-          host_device_id: string
-          id: string
-          phase: string | null
-          room_code: string
-          store_owner_id: string | null
-          theme: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          difficulty?: string | null
-          expires_at?: string | null
-          game_data?: Json | null
-          host_device_id: string
-          id?: string
-          phase?: string | null
-          room_code: string
-          store_owner_id?: string | null
-          theme?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          difficulty?: string | null
-          expires_at?: string | null
-          game_data?: Json | null
-          host_device_id?: string
-          id?: string
-          phase?: string | null
-          room_code?: string
-          store_owner_id?: string | null
-          theme?: string | null
         }
         Relationships: []
       }
@@ -547,128 +269,6 @@ export type Database = {
           type?: string
           visitor_name?: string
           visitor_phone?: string | null
-        }
-        Relationships: []
-      }
-      game_scores: {
-        Row: {
-          created_at: string
-          details: Json | null
-          game_type: string
-          id: string
-          phone_number: string | null
-          player_name: string
-          score: number
-          store_owner_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          details?: Json | null
-          game_type: string
-          id?: string
-          phone_number?: string | null
-          player_name: string
-          score?: number
-          store_owner_id: string
-        }
-        Update: {
-          created_at?: string
-          details?: Json | null
-          game_type?: string
-          id?: string
-          phone_number?: string | null
-          player_name?: string
-          score?: number
-          store_owner_id?: string
-        }
-        Relationships: []
-      }
-      impostor_players: {
-        Row: {
-          device_id: string
-          has_voted: boolean | null
-          id: string
-          joined_at: string | null
-          player_index: number | null
-          player_name: string
-          room_id: string
-          vote_target: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          device_id: string
-          has_voted?: boolean | null
-          id?: string
-          joined_at?: string | null
-          player_index?: number | null
-          player_name: string
-          room_id: string
-          vote_target?: string | null
-        }
-        Update: {
-          device_id?: string
-          has_voted?: boolean | null
-          id?: string
-          joined_at?: string | null
-          player_index?: number | null
-          player_name?: string
-          room_id?: string
-          vote_target?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "impostor_players_room_id_fkey"
-            columns: ["room_id"]
-            isOneToOne: false
-            referencedRelation: "impostor_rooms"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      impostor_rooms: {
-        Row: {
-          category: string | null
-          created_at: string | null
-          expires_at: string | null
-          game_mode: string | null
-          host_device_id: string
-          id: string
-          impostor_index: number | null
-          phase: string | null
-          room_code: string
-          round_duration: number | null
-          secret_word: string | null
-          store_owner_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          category?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          game_mode?: string | null
-          host_device_id: string
-          id?: string
-          impostor_index?: number | null
-          phase?: string | null
-          room_code: string
-          round_duration?: number | null
-          secret_word?: string | null
-          store_owner_id?: string | null
-        }
-        Update: {
-          category?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          game_mode?: string | null
-          host_device_id?: string
-          id?: string
-          impostor_index?: number | null
-          phase?: string | null
-          room_code?: string
-          round_duration?: number | null
-          secret_word?: string | null
-          store_owner_id?: string | null
         }
         Relationships: []
       }
@@ -915,52 +515,6 @@ export type Database = {
         }
         Relationships: []
       }
-      product_stories: {
-        Row: {
-          caption: string | null
-          created_at: string
-          display_order: number | null
-          expires_at: string
-          id: string
-          image_url: string
-          link_url: string | null
-          product_id: string | null
-          store_owner_id: string
-          title: string | null
-          type: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          caption?: string | null
-          created_at?: string
-          display_order?: number | null
-          expires_at?: string
-          id?: string
-          image_url: string
-          link_url?: string | null
-          product_id?: string | null
-          store_owner_id: string
-          title?: string | null
-          type?: string
-          updated_at?: string
-        }
-        Update: {
-          caption?: string | null
-          created_at?: string
-          display_order?: number | null
-          expires_at?: string
-          id?: string
-          image_url?: string
-          link_url?: string | null
-          product_id?: string | null
-          store_owner_id?: string
-          title?: string | null
-          type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       products: {
         Row: {
           category: string | null
@@ -1154,7 +708,6 @@ export type Database = {
         Row: {
           ads_enabled: boolean | null
           ads_type: string | null
-          ai_assistant_name: string | null
           banner_url: string | null
           color_theme: string | null
           contact_info: Json | null
@@ -1173,8 +726,6 @@ export type Database = {
           slug: string | null
           social_links: Json | null
           store_name: string | null
-          stories_auto_generate: boolean | null
-          stories_enabled: boolean | null
           template: string | null
           theme_mode: string | null
           updated_at: string
@@ -1184,7 +735,6 @@ export type Database = {
         Insert: {
           ads_enabled?: boolean | null
           ads_type?: string | null
-          ai_assistant_name?: string | null
           banner_url?: string | null
           color_theme?: string | null
           contact_info?: Json | null
@@ -1203,8 +753,6 @@ export type Database = {
           slug?: string | null
           social_links?: Json | null
           store_name?: string | null
-          stories_auto_generate?: boolean | null
-          stories_enabled?: boolean | null
           template?: string | null
           theme_mode?: string | null
           updated_at?: string
@@ -1213,7 +761,6 @@ export type Database = {
         Update: {
           ads_enabled?: boolean | null
           ads_type?: string | null
-          ai_assistant_name?: string | null
           banner_url?: string | null
           color_theme?: string | null
           contact_info?: Json | null
@@ -1232,8 +779,6 @@ export type Database = {
           slug?: string | null
           social_links?: Json | null
           store_name?: string | null
-          stories_auto_generate?: boolean | null
-          stories_enabled?: boolean | null
           template?: string | null
           theme_mode?: string | null
           updated_at?: string
@@ -1299,30 +844,24 @@ export type Database = {
       }
       telegram_bot_sessions: {
         Row: {
-          ai_history: NonNullable<Json>
           chat_id: number
           data: NonNullable<Json>
           link_code: string | null
-          pending_action: Json | null
           state: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          ai_history?: NonNullable<Json>
           chat_id: number
           data?: NonNullable<Json>
           link_code?: string | null
-          pending_action?: Json | null
           state: string
           updated_at?: string
         }
         Update: {
-          ai_history?: NonNullable<Json>
           chat_id?: number
           data?: NonNullable<Json>
           link_code?: string | null
-          pending_action?: Json | null
           state?: string
           updated_at?: string
         }
@@ -1470,10 +1009,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      approve_ai_credit_purchase: {
-        Args: { _purchase_id: string }
-        Returns: number
-      }
       calculate_employee_daily_sales: {
         Args: { target_date?: string }
         Returns: {
@@ -1492,10 +1027,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
-      cleanup_expired_stories: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
       cleanup_expired_whatsapp_sessions: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -1508,7 +1039,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
-      consume_ai_credit: { Args: { _user_id: string }; Returns: number }
       create_notifications_table_if_not_exists: {
         Args: Record<PropertyKey, never>
         Returns: string

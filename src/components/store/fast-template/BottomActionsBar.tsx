@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { Gamepad2, MessageSquare, Search, X, Share2, Download, Heart, Info, MoreHorizontal } from "lucide-react";
+import { MessageSquare, Search, X, Share2, Download, Heart, Info, MoreHorizontal } from "lucide-react";
 import { logVisitorActivity } from "@/hooks/analytics/useActivityLogger";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,14 +8,6 @@ import { SocialLinks, ContactInfo, FontSettings } from "@/types/store";
 import { CategoryImage } from "@/types/categoryImage";
 import StoreInfoSheet from "./StoreInfoSheet";
 import AddProductModal from "./AddProductModal";
-import CustomerAIAssistant from "./CustomerAIAssistant";
-import WheelModal from "../WheelModal";
-import GamesMenuModal from "../games/GamesMenuModal";
-import MemoryMatchGame from "../games/MemoryMatchGame";
-import PriceGuessGame from "../games/PriceGuessGame";
-import BillPayerGame from "../games/BillPayerGame";
-import DetectiveGame from "../games/DetectiveGame";
-import ImpostorGame from "../games/impostor/ImpostorGame";
 import FeedbackDialog from "../feedback/FeedbackDialog";
 import OwnerFeedbackSheet from "../feedback/OwnerFeedbackSheet";
 import StoreOwnerActionsMenu from "./StoreOwnerActionsMenu";
@@ -72,20 +63,11 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
 }) => {
   const [isInfoSheetOpen, setIsInfoSheetOpen] = useState(false);
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
-  const [isAIAssistantOpen, setIsAIAssistantOpen] = useState(false);
-  const [isWheelModalOpen, setIsWheelModalOpen] = useState(false);
-  const [isGamesMenuOpen, setIsGamesMenuOpen] = useState(false);
-  const [isMemoryGameOpen, setIsMemoryGameOpen] = useState(false);
-  const [isPriceGameOpen, setIsPriceGameOpen] = useState(false);
   const [isFeedbackDialogOpen, setIsFeedbackDialogOpen] = useState(false);
-  const [isBillPayerOpen, setIsBillPayerOpen] = useState(false);
-  const [isDetectiveOpen, setIsDetectiveOpen] = useState(false);
-  const [isImpostorOpen, setIsImpostorOpen] = useState(false);
   const [isOwnerFeedbackOpen, setIsOwnerFeedbackOpen] = useState(false);
   const [isShareCardOpen, setIsShareCardOpen] = useState(false);
   const [isMenuDownloadOpen, setIsMenuDownloadOpen] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  const navigate = useNavigate();
 
   const getThemeColor = () => {
     if (colorTheme?.startsWith('#')) {
@@ -190,29 +172,6 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
       gradient: `linear-gradient(135deg, #ef4444, #dc2626)`,
       showLabel: false,
       badge: favoritesCount > 0 ? favoritesCount : undefined,
-    },
-    storeOwnerId && products.length > 0 && {
-      id: 'games',
-      onClick: () => {
-        trackAction('game_open');
-        // نبني الرابط من المسار الحالي حتى يشتغل مع الروابط والنطاقات الفرعية
-        const base = window.location.pathname.replace(/\/+$/, '');
-        navigate(`${base}/games`);
-      },
-      icon: Gamepad2,
-      label: 'ألعاب',
-      gradient: `linear-gradient(135deg, #f59e0b, #d97706)`,
-      showLabel: false,
-    },
-    storeOwnerId && {
-      id: 'ai',
-      onClick: () => { setIsAIAssistantOpen(true); trackAction('ai_chat', { action: 'open' }); },
-      icon: () => (
-        <span className="text-xs font-bold text-white">AI</span>
-      ),
-      label: 'AI',
-      gradient: `linear-gradient(135deg, #8b5cf6, #7c3aed)`,
-      showLabel: false,
     },
     storeOwnerId && !isStoreOwner && {
       id: 'feedback',
@@ -404,89 +363,6 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
         onProductAdded={() => {
           window.location.reload();
         }}
-      />
-
-      {/* CustomerAIAssistant */}
-      {storeOwnerId && (
-        <CustomerAIAssistant
-          isOpen={isAIAssistantOpen}
-          onOpenChange={setIsAIAssistantOpen}
-          storeOwnerId={storeOwnerId}
-          products={products}
-          externalOrdersEnabled={externalOrdersEnabled}
-          deliveryFee={deliveryFee}
-          storePhone={contactInfo?.phone}
-          storeName={storeName}
-          isStoreOwner={isStoreOwner}
-        />
-      )}
-
-      {/* WheelModal */}
-      {storeOwnerId && (
-        <WheelModal
-          isOpen={isWheelModalOpen}
-          onClose={() => setIsWheelModalOpen(false)}
-          products={products}
-          colorTheme={colorTheme || undefined}
-          isStoreOwner={isStoreOwner}
-        />
-      )}
-
-      {/* GamesMenuModal */}
-      <GamesMenuModal
-        isOpen={isGamesMenuOpen}
-        onClose={() => setIsGamesMenuOpen(false)}
-        onSelectGame={(gameId) => {
-          if (gameId === "wheel") setIsWheelModalOpen(true);
-          if (gameId === "memory") setIsMemoryGameOpen(true);
-          if (gameId === "price") setIsPriceGameOpen(true);
-          if (gameId === "billpayer") setIsBillPayerOpen(true);
-          if (gameId === "detective") setIsDetectiveOpen(true);
-          if (gameId === "impostor") setIsImpostorOpen(true);
-        }}
-        colorTheme={colorTheme}
-        storeOwnerId={storeOwnerId}
-      />
-
-      {/* MemoryMatchGame */}
-      <MemoryMatchGame
-        isOpen={isMemoryGameOpen}
-        onClose={() => setIsMemoryGameOpen(false)}
-        products={products}
-        colorTheme={colorTheme || undefined}
-        storeOwnerId={storeOwnerId}
-      />
-
-      {/* PriceGuessGame */}
-      <PriceGuessGame
-        isOpen={isPriceGameOpen}
-        onClose={() => setIsPriceGameOpen(false)}
-        products={products}
-        colorTheme={colorTheme || undefined}
-        storeOwnerId={storeOwnerId}
-      />
-
-      {/* BillPayerGame */}
-      <BillPayerGame
-        isOpen={isBillPayerOpen}
-        onClose={() => setIsBillPayerOpen(false)}
-        colorTheme={colorTheme || undefined}
-      />
-
-      {/* DetectiveGame */}
-      <DetectiveGame
-        isOpen={isDetectiveOpen}
-        onClose={() => setIsDetectiveOpen(false)}
-        colorTheme={colorTheme || undefined}
-        storeOwnerId={storeOwnerId}
-      />
-
-      {/* ImpostorGame */}
-      <ImpostorGame
-        isOpen={isImpostorOpen}
-        onClose={() => setIsImpostorOpen(false)}
-        colorTheme={colorTheme || undefined}
-        storeOwnerId={storeOwnerId}
       />
 
       {storeOwnerId && !isStoreOwner && (

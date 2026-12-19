@@ -166,7 +166,7 @@ const ModernGlassTemplate: React.FC<ModernGlassProps> = (props) => {
           border-bottom: 1px solid rgba(255,255,255,0.06) !important;
         }
 
-        /* === شريط الستوريز/التصنيفات اللاصق === */
+        /* === شريط التصنيفات اللاصق === */
         .modern-glass-root .sticky.top-0 {
           background: rgba(15, 17, 21, 0.78) !important;
           backdrop-filter: blur(24px) saturate(1.4);

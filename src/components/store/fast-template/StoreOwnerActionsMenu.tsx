@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Settings, Plus, Moon, Sun, ShoppingBag, DollarSign, Info, Eye,
-  BarChart3, LogOut, Users, Cloud, Layout, Wand2, ImagePlus,
-  ChevronLeft, Sparkles, X, ScanLine
+  BarChart3, LogOut, Users, Cloud, Layout,
+  ChevronLeft, Sparkles, X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -15,9 +15,6 @@ import ProfileSheet from "./ProfileSheet";
 import StoreStatsCard from "../stats/StoreStatsCard";
 import EmployeeManagementCard from "../employees/EmployeeManagementCard";
 import ProductImageMigrationCard from "./ProductImageMigrationCard";
-import CategoryImageGenerator from "../text-template/CategoryImageGenerator";
-import ProductImageGenerator from "./ProductImageGenerator";
-import MenuScanModal from "./MenuScanModal";
 import { CategoryImage } from "@/types/categoryImage";
 import { Product } from "@/types/product";
 import { createPortal } from "react-dom";
@@ -94,9 +91,6 @@ const StoreOwnerActionsMenu = ({
   const [showMigrationCard, setShowMigrationCard] = useState(false);
   const [employeeSystemEnabled, setEmployeeSystemEnabled] = useState(false);
   const [currentTemplate, setCurrentTemplate] = useState("fast-response");
-  const [showImageGenerator, setShowImageGenerator] = useState(false);
-  const [showProductImageGenerator, setShowProductImageGenerator] = useState(false);
-  const [showMenuScan, setShowMenuScan] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
   useEffect(() => {
@@ -241,13 +235,6 @@ const StoreOwnerActionsMenu = ({
                     color="#10b981"
                   />
                   <MenuItem
-                    icon={<ScanLine className="h-5 w-5" />}
-                    label="استخراج من صورة المنيو"
-                    subtitle="رفع صورة واستخراج المنتجات بالذكاء الاصطناعي"
-                    onClick={() => { setShowMenuScan(true); setIsOpen(false); }}
-                    color="#f59e0b"
-                  />
-                  <MenuItem
                     icon={<BarChart3 className="h-5 w-5" />}
                     label="الإحصائيات"
                     subtitle="عرض أداء متجرك"
@@ -274,33 +261,6 @@ const StoreOwnerActionsMenu = ({
                   )}
                 </div>
               </div>
-
-              {/* === قسم: الذكاء الاصطناعي === */}
-              {(categories.length > 0 || products.length > 0) && (
-                <div className="space-y-1">
-                  <SectionTitle>الذكاء الاصطناعي ✨</SectionTitle>
-                  <div className="bg-muted/30 rounded-2xl p-1.5 space-y-0.5">
-                    {categories.length > 0 && (
-                      <MenuItem
-                        icon={<Wand2 className="h-5 w-5" />}
-                        label="توليد صور التصنيفات"
-                        subtitle="صور ذكية لأقسام القائمة"
-                        onClick={() => { setShowImageGenerator(true); setIsOpen(false); }}
-                        color={themeColor}
-                      />
-                    )}
-                    {products.length > 0 && (
-                      <MenuItem
-                        icon={<ImagePlus className="h-5 w-5" />}
-                        label="توليد صور المنتجات"
-                        subtitle="صور احترافية بالذكاء الاصطناعي"
-                        onClick={() => { setShowProductImageGenerator(true); setIsOpen(false); }}
-                        color="#10b981"
-                      />
-                    )}
-                  </div>
-                </div>
-              )}
 
               {/* === قسم: المظهر === */}
               <div className="space-y-1">
@@ -508,9 +468,6 @@ const StoreOwnerActionsMenu = ({
       <StoreStatsCard isOpen={showStatsCard} onClose={() => setShowStatsCard(false)} colorTheme={colorTheme} storeOwnerId={storeOwnerId} />
       <EmployeeManagementCard isOpen={showEmployeeCard} onClose={() => setShowEmployeeCard(false)} colorTheme={colorTheme} storeOwnerId={storeOwnerId} />
       <ProductImageMigrationCard isOpen={showMigrationCard} onClose={() => setShowMigrationCard(false)} storeOwnerId={storeOwnerId} colorTheme={colorTheme} onMigrationComplete={onUpdate} />
-      <CategoryImageGenerator isOpen={showImageGenerator} onClose={() => setShowImageGenerator(false)} categories={categories} categoryImages={categoryImages} storeOwnerId={storeOwnerId} storeName={storeName} colorTheme={colorTheme} onGenerated={onUpdate} />
-      <ProductImageGenerator isOpen={showProductImageGenerator} onClose={() => setShowProductImageGenerator(false)} products={products} colorTheme={colorTheme} onGenerated={onUpdate} />
-      <MenuScanModal isOpen={showMenuScan} onOpenChange={setShowMenuScan} onProductsAdded={onUpdate} colorTheme={colorTheme} />
       <ProfileSheet colorTheme={colorTheme} open={showProfile} onOpenChange={setShowProfile} hideTrigger />
     </>
   );

@@ -288,30 +288,10 @@ export const APIKeysManager = () => {
           </div>
           
           <div>
-            <h4 className="font-semibold mb-2">الدردشة مع المساعد:</h4>
-            <pre className="bg-muted p-4 rounded-lg text-xs overflow-x-auto" dir="ltr">
-{`fetch('${import.meta.env.VITE_SUPABASE_URL}/functions/v1/store-api', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'x-api-key': 'YOUR_API_KEY'
-  },
-  body: JSON.stringify({
-    action: 'chat',
-    data: {
-      message: 'كيف يمكنني تحسين مبيعات متجري؟'
-    }
-  })
-})`}
-            </pre>
-          </div>
-
-          <div>
             <p className="text-sm text-muted-foreground">
               <strong>الإجراءات المتاحة:</strong><br/>
               • product_add, product_update, product_delete, product_list<br/>
               • category_add, category_update, category_delete, category_list<br/>
-              • chat
             </p>
           </div>
         </CardContent>

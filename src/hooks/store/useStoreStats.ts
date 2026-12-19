@@ -10,8 +10,6 @@ interface StoreStats {
   activeProducts: number;
   popularProducts: number;
   newProducts: number;
-  wheelSpins: number;
-  aiMessages: number;
 }
 
 export const useStoreStats = (storeOwnerId?: string) => {
@@ -24,8 +22,6 @@ export const useStoreStats = (storeOwnerId?: string) => {
     activeProducts: 0,
     popularProducts: 0,
     newProducts: 0,
-    wheelSpins: 0,
-    aiMessages: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -68,12 +64,6 @@ export const useStoreStats = (storeOwnerId?: string) => {
       const popularProducts = products?.filter(p => p.is_popular)?.length || 0;
       const newProducts = products?.filter(p => p.is_new)?.length || 0;
 
-      // جلب رسائل الذكاء الاصطناعي
-      const { count: aiCount } = await supabase
-        .from("customer_ai_messages")
-        .select("id", { count: "exact", head: true })
-        .eq("store_owner_id", userId);
-
       setStats({
         totalViews,
         todayViews,
@@ -83,8 +73,6 @@ export const useStoreStats = (storeOwnerId?: string) => {
         activeProducts,
         popularProducts,
         newProducts,
-        wheelSpins: 0,
-        aiMessages: aiCount || 0,
       });
     } catch (error) {
       console.error("Error fetching store stats:", error);

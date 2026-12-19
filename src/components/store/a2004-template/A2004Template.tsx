@@ -140,7 +140,7 @@ const A2004Template: React.FC<A2004Props> = (props) => {
           border-bottom: 1px solid rgba(139,92,246,0.2) !important;
         }
 
-        /* شريط الستوريز/التصنيفات */
+        /* شريط التصنيفات */
         .a2004-root .sticky.top-0 {
           background: rgba(11, 7, 23, 0.85) !important;
           backdrop-filter: blur(20px);

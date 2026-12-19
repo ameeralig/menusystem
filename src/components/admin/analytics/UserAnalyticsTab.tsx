@@ -102,7 +102,6 @@ const UserAnalyticsTab = () => {
       'share_menu': 'مشاركة القائمة',
       'share_product': 'مشاركة منتج',
       'search': 'بحث',
-      'ai_chat': 'محادثة ذكية',
       'add_to_cart': 'إضافة للسلة',
     };
     return labels[type] || type;

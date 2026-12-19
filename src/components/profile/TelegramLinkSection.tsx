@@ -132,7 +132,7 @@ export const TelegramLinkSection = ({ themeColor }: { themeColor: string }) => {
             <Send className="h-5 w-5" style={{ color: themeColor }} />
           </div>
           <div className="text-right">
-            <div className="text-sm font-bold">QRM AI 🤖</div>
+            <div className="text-sm font-bold">QRM — إدارة المنيو</div>
             <div className="text-xs text-muted-foreground" dir="ltr">@{BOT_USERNAME}</div>
           </div>
         </div>

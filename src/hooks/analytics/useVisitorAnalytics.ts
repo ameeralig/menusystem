@@ -18,10 +18,8 @@ interface AnalyticsSummary {
   favorites: number;
   shares: number;
   searches: number;
-  aiChats: number;
   cartAdds: number;
   feedbacks: number;
-  gamesPlayed: number;
   menuDownloads: number;
   storeInfoViews: number;
   topProducts: { name: string; views: number }[];
@@ -83,10 +81,8 @@ export const useVisitorAnalytics = (options: UseVisitorAnalyticsOptions = {}) =>
       const favorites = analyticsData.filter(a => a.action_type === 'add_to_favorites').length;
       const shares = analyticsData.filter(a => a.action_type === 'share_menu' || a.action_type === 'share_product').length;
       const searches = analyticsData.filter(a => a.action_type === 'search').length;
-      const aiChats = analyticsData.filter(a => a.action_type === 'ai_chat').length;
       const cartAdds = analyticsData.filter(a => a.action_type === 'add_to_cart').length;
       const feedbacks = analyticsData.filter(a => a.action_type === 'feedback_submit' || a.action_type === 'feedback_open').length;
-      const gamesPlayed = analyticsData.filter(a => a.action_type === 'game_play' || a.action_type === 'game_open').length;
       const menuDownloads = analyticsData.filter(a => a.action_type === 'menu_download').length;
       const storeInfoViews = analyticsData.filter(a => a.action_type === 'store_info_view').length;
 
@@ -139,10 +135,8 @@ export const useVisitorAnalytics = (options: UseVisitorAnalyticsOptions = {}) =>
         favorites,
         shares,
         searches,
-        aiChats,
         cartAdds,
         feedbacks,
-        gamesPlayed,
         menuDownloads,
         storeInfoViews,
         topProducts,
