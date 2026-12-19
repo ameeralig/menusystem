@@ -33,11 +33,9 @@ const PartnersSection = () => {
         if (storeSettings && storeSettings.length > 0) {
           const userIds = storeSettings.map(s => s.user_id);
           
-          // جلب بيانات الـ profiles المقابلة
+          // جلب الاسم والصورة العامة فقط دون بيانات الحساب الخاصة
           const { data: profiles, error: profilesError } = await supabase
-            .from('profiles')
-            .select('id, full_name, avatar_url')
-            .in('id', userIds);
+            .rpc('get_public_store_profiles', { _ids: userIds });
 
           if (profilesError) throw profilesError;
 

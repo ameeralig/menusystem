@@ -1,0 +1,2 @@
+ALTER POLICY "Anyone can view shared images" ON public.shared_images TO authenticated USING ((SELECT auth.uid()) IS NOT NULL);
+COMMENT ON FUNCTION public.get_public_store_profiles(uuid[]) IS 'Intentionally callable by visitors: exposes only id, full_name and avatar_url of store profiles. Empty pinned search_path and fully qualified references prevent caller-controlled name resolution; private profile fields are never returned.';

@@ -1515,6 +1515,14 @@ export type Database = {
       }
       delete_resolved_feedback: { Args: { owner_id: string }; Returns: number }
       get_employee_store_owner: { Args: { user_uuid: string }; Returns: string }
+      get_public_store_profiles: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

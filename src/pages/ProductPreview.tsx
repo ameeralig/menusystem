@@ -215,12 +215,10 @@ const ProductPreview = () => {
       // جلب صورة البروفايل لاستخدامها كأيقونة التطبيق
       let avatarUrl: string | undefined;
       try {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('avatar_url')
-          .eq('id', storeOwnerId)
-          .maybeSingle();
-        avatarUrl = profile?.avatar_url || undefined;
+        const { data: profiles } = await supabase.rpc('get_public_store_profiles', {
+          _ids: [storeOwnerId],
+        });
+        avatarUrl = profiles?.[0]?.avatar_url || undefined;
       } catch (e) {
         console.log('Could not fetch profile avatar for PWA icon');
       }
