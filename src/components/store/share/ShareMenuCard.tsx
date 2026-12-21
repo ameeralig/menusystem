@@ -3,7 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Share2, Download, Copy, Check, X, QrCode, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import QRCode from "react-qr-code";
+import QRCodeModule from "react-qr-code";
+
+const QRCode = (QRCodeModule as unknown as { default?: typeof QRCodeModule }).default ?? QRCodeModule;
 import { logVisitorActivity } from "@/hooks/analytics/useActivityLogger";
 
 interface ShareMenuCardProps {

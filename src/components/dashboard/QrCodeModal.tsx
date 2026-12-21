@@ -2,7 +2,9 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import QRCode from "react-qr-code";
+import QRCodeModule from "react-qr-code";
+
+const QRCode = (QRCodeModule as unknown as { default?: typeof QRCodeModule }).default ?? QRCodeModule;
 
 interface QrCodeModalProps {
   isOpen: boolean;

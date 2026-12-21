@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { MessageSquare, Search, X, Share2, Download, Heart, Info, MoreHorizontal } from "lucide-react";
+import { MessageSquare, Search, X, Share2, Download, Heart, Info } from "lucide-react";
 import { logVisitorActivity } from "@/hooks/analytics/useActivityLogger";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,11 +14,6 @@ import StoreOwnerActionsMenu from "./StoreOwnerActionsMenu";
 import ShareMenuCard from "../share/ShareMenuCard";
 import MenuDownloadDialog from "../menu-download/MenuDownloadDialog";
 import { Product } from "@/types/product";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 
 interface BottomActionsBarProps {
   slug?: string;
@@ -107,7 +102,9 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.92 }}
     >
-      <div
+      <button
+        type="button"
+        aria-label={label}
         onClick={onClick}
         className="relative flex items-center justify-center w-10 h-10 rounded-2xl shadow-md cursor-pointer transition-all"
         style={{
@@ -125,11 +122,9 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
         {showLabel && (
           <span className="text-[9px] font-medium text-white absolute -bottom-4 whitespace-nowrap">{label}</span>
         )}
-      </div>
+      </button>
     </motion.div>
   );
-
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
 
   const trackAction = (actionType: any, data: Record<string, any> = {}) => {
     if (storeOwnerId && !isStoreOwner) {
@@ -137,25 +132,25 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
     }
   };
 
-  // عناصر قائمة المزيد (المعلومات، المشاركة، التحميل)
-  const moreMenuItems = [
+  // أزرار مباشرة للمعلومات والمشاركة والتحميل
+  const secondaryButtons = [
     !isStoreOwner && contactInfo && {
       id: 'info',
-      onClick: () => { setIsInfoSheetOpen(true); setIsMoreMenuOpen(false); trackAction('store_info_view'); },
+      onClick: () => { setIsInfoSheetOpen(true); trackAction('store_info_view'); },
       icon: Info,
       label: 'معلومات المتجر',
       color: '#3b82f6',
     },
     slug && {
       id: 'share',
-      onClick: () => { setIsShareCardOpen(true); setIsMoreMenuOpen(false); },
+      onClick: () => { setIsShareCardOpen(true); },
       icon: Share2,
       label: 'مشاركة المنيو',
       color: '#f59e0b',
     },
     storeName && products.length > 0 && {
       id: 'download',
-      onClick: () => { setIsMenuDownloadOpen(true); setIsMoreMenuOpen(false); trackAction('menu_download', { store_name: storeName }); },
+      onClick: () => { setIsMenuDownloadOpen(true); trackAction('menu_download', { store_name: storeName }); },
       icon: Download,
       label: 'تحميل المنيو',
       color: '#10b981',
@@ -207,7 +202,7 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
           }}
         >
           <div className="px-3 sm:px-4 py-2.5">
-            <div className="flex items-center justify-center gap-3 sm:gap-3.5">
+            <div className="flex items-center justify-evenly gap-1.5 sm:gap-3.5">
             
             {/* زر/حقل البحث */}
             {isSearchExpanded ? (
@@ -278,53 +273,19 @@ const BottomActionsBar: React.FC<BottomActionsBarProps> = ({
               />
             )}
 
-            {/* زر المزيد */}
-            {moreMenuItems.length > 0 && (
-              <Popover open={isMoreMenuOpen} onOpenChange={setIsMoreMenuOpen}>
-                <PopoverTrigger asChild>
-                  <motion.div
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.92 }}
-                  >
-                    <div
-                      className="flex items-center justify-center w-10 h-10 rounded-2xl shadow-md cursor-pointer transition-all"
-                      style={{
-                        background: `linear-gradient(135deg, ${themeColor}, ${themeColor}cc)`,
-                        border: '1px solid rgba(255,255,255,0.2)',
-                      }}
-                      title="المزيد"
-                    >
-                      <MoreHorizontal className="h-5 w-5 text-white" />
-                    </div>
-                  </motion.div>
-                </PopoverTrigger>
-                <PopoverContent 
-                  className="w-48 p-2 border shadow-xl bg-white dark:bg-gray-800"
-                  style={{
-                    borderColor: `${themeColor}30`,
-                  }}
-                  align="end"
-                  side="top"
-                  sideOffset={12}
-                >
-                  <div className="flex flex-col gap-1">
-                    {moreMenuItems.map((item: any) => (
-                      <button
-                        key={item.id}
-                        onClick={item.onClick}
-                        className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-muted text-foreground"
-                      >
-                        <item.icon className="h-4 w-4" style={{ color: item.color }} />
-                        <span>{item.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
-            )}
+            {/* أزرار المعلومات والمشاركة والتحميل مباشرة في الشريط */}
+            {!isSearchExpanded && secondaryButtons.map((item: any) => (
+              <ActionButton
+                key={item.id}
+                onClick={item.onClick}
+                icon={item.icon}
+                label={item.label}
+                gradient={`linear-gradient(135deg, ${item.color}, ${item.color}cc)`}
+              />
+            ))}
 
             {/* الأزرار الرئيسية */}
-            <div className="flex items-center gap-3 sm:gap-3.5">
+            <div className="flex items-center gap-1.5 sm:gap-3.5">
               {primaryButtons.map((btn: any) => (
                 <ActionButton
                   key={btn.id}
