@@ -87,7 +87,7 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
     >
       {/* أزرار التعديل والحذف للمالك */}
       {isStoreOwner && (
-        <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+        <div className="flex shrink-0 flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -113,7 +113,7 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
 
       {/* أزرار المفضلة والمشاركة والإضافة - للزوار */}
       {!isStoreOwner && !isEmployeeView && (
-        <div className="absolute top-2 left-2 flex gap-1 z-10">
+        <div className="flex shrink-0 flex-col gap-2">
           {/* زر الإضافة للسلة */}
           {showAddButton && product.is_available !== false && (
             <button
@@ -159,7 +159,7 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
 
       {/* زر الإضافة للسلة - للموظفين */}
       {isEmployeeView && showAddButton && product.is_available !== false && (
-        <div className="absolute top-2 left-2 z-10">
+        <div className="shrink-0">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -188,7 +188,7 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
             });
           }
         }}
-        className="flex flex-row-reverse items-center gap-3 flex-1 cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-transform"
+        className="flex min-w-0 flex-row-reverse items-center gap-3 flex-1 cursor-pointer"
       >
       {/* صورة المنتج - مربع صغير */}
       <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 relative overflow-hidden rounded-md bg-gray-100 dark:bg-gray-700">
@@ -234,12 +234,6 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
           </div>
         )}
         
-        {/* شارة جديد - أعلى اليمين */}
-        {product.is_new && (
-          <span className="absolute top-1 right-1 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium z-10">
-            جديد
-          </span>
-        )}
         {product.is_available === false && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <span className="text-white text-[10px] font-medium">غير متوفر</span>
@@ -249,9 +243,21 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
 
       {/* معلومات المنتج */}
       <div className="flex-1 min-w-0">
-        <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white truncate mb-1">
-          {product.name}
-        </h3>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+          <h3 className="min-w-0 text-sm sm:text-base font-semibold text-gray-900 dark:text-white break-words">
+            {product.name}
+          </h3>
+          {product.is_new && (
+            <span className="shrink-0 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+              جديد
+            </span>
+          )}
+          {product.is_popular && (
+            <span className="shrink-0 text-[10px] bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-1.5 py-0.5 rounded-full font-medium">
+              الأكثر مبيعاً
+            </span>
+          )}
+        </div>
         
         {/* السعر */}
         <div className="flex items-center gap-2 flex-wrap">
@@ -280,11 +286,6 @@ const CompactProductCard: React.FC<CompactProductCardProps> = ({
             </span>
           )}
           
-          {product.is_popular && (
-            <span className="text-[10px] bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-1.5 py-0.5 rounded-full font-medium">
-              مميز
-            </span>
-          )}
         </div>
         
         {/* نص للإشارة إلى وجود تفاصيل */}
