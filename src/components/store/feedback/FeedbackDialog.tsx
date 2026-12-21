@@ -162,12 +162,13 @@ const FeedbackDialog = ({ isOpen, onClose, storeOwnerId, colorTheme }: FeedbackD
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full max-w-md">
+            <div className="relative pointer-events-auto w-full max-w-md">
               {/* زر الإغلاق */}
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={handleClose}
+                aria-label="إغلاق"
                 className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/20 backdrop-blur-lg border border-white/30 flex items-center justify-center text-white shadow-lg hover:bg-white/30"
               >
                 <X className="w-5 h-5" />
@@ -187,7 +188,7 @@ const FeedbackDialog = ({ isOpen, onClose, storeOwnerId, colorTheme }: FeedbackD
                   style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%)' }}
                 />
 
-                <div className="relative p-6 text-white">
+                <div className="relative p-6 pt-20 text-white">
                   {isSubmitted ? (
                     <motion.div
                       initial={{ scale: 0.8, opacity: 0 }}

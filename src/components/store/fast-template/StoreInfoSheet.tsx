@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { MapPin, Phone, Wifi, Clock, Copy, ExternalLink, Instagram, Facebook, Send, Save } from "lucide-react";
+import { MapPin, Phone, Wifi, Clock, Copy, ExternalLink, Instagram, Facebook, Send, Save, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
+  SheetClose,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -322,7 +323,7 @@ const StoreInfoSheet: React.FC<StoreInfoSheetProps> = ({
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent 
         side="bottom" 
-        className="h-[85vh] overflow-y-auto rounded-t-3xl border-0 p-0"
+        className="h-[85vh] overflow-y-auto rounded-t-3xl border-0 p-0 [&>button:last-child]:hidden"
         style={{
           background: `linear-gradient(135deg, ${themeColor}ee, ${themeColor}cc)`,
           backdropFilter: 'blur(20px)',
@@ -339,7 +340,13 @@ const StoreInfoSheet: React.FC<StoreInfoSheetProps> = ({
         {/* شريط السحب */}
         <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1.5 rounded-full bg-white/40" />
         
-        <div className="relative p-6">
+        <div className="relative p-6 pt-20">
+          <SheetClose
+            aria-label="إغلاق"
+            className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/20 backdrop-blur-lg border border-white/30 flex items-center justify-center text-white shadow-lg hover:bg-white/30 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </SheetClose>
           <SheetHeader className="mt-2">
             <div className="flex items-center justify-between">
               <div 
