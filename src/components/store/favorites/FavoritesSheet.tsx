@@ -82,12 +82,13 @@ const FavoritesSheet: React.FC<FavoritesSheetProps> = ({
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full max-w-sm">
+            <div className="relative pointer-events-auto w-full max-w-sm">
               {/* زر الإغلاق */}
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={onClose}
+                aria-label="إغلاق"
                 className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/20 backdrop-blur-lg border border-white/30 flex items-center justify-center text-white shadow-lg"
               >
                 <X className="w-5 h-5" />
