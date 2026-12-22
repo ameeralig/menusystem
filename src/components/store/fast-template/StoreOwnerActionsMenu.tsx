@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Settings, Plus, Moon, Sun, ShoppingBag, DollarSign, Info, Eye,
-  BarChart3, LogOut, Users, Cloud, Layout,
-  ChevronLeft, Sparkles, X
+  BarChart3, LogOut, Users, Cloud,
+  ChevronLeft, X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -90,14 +90,13 @@ const StoreOwnerActionsMenu = ({
   const [showEmployeeCard, setShowEmployeeCard] = useState(false);
   const [showMigrationCard, setShowMigrationCard] = useState(false);
   const [employeeSystemEnabled, setEmployeeSystemEnabled] = useState(false);
-  const [currentTemplate, setCurrentTemplate] = useState("fast-response");
   const [showProfile, setShowProfile] = useState(false);
 
   useEffect(() => {
     const fetchSettings = async () => {
       const { data } = await supabase
         .from("store_settings")
-        .select("dark_mode, external_orders_enabled, delivery_fee, employee_system_enabled, template")
+        .select("dark_mode, external_orders_enabled, delivery_fee, employee_system_enabled")
         .eq("user_id", storeOwnerId)
         .maybeSingle();
 
@@ -106,7 +105,6 @@ const StoreOwnerActionsMenu = ({
         setExternalOrdersEnabled(data.external_orders_enabled || false);
         setDeliveryFee(data.delivery_fee?.toString() || "0");
         setEmployeeSystemEnabled(data.employee_system_enabled || false);
-        setCurrentTemplate(data.template || "fast-response");
       }
     };
     fetchSettings();
@@ -153,23 +151,6 @@ const StoreOwnerActionsMenu = ({
       toast.success("تم حفظ مبلغ التوصيل");
       setShowDeliveryFee(false);
     } catch { toast.error("حدث خطأ أثناء الحفظ"); }
-    finally { setIsLoading(false); }
-  };
-
-  const handleTemplateChange = async (template: string) => {
-    setIsLoading(true);
-    try {
-      const { error } = await supabase.from("store_settings").update({ template }).eq("user_id", storeOwnerId);
-      if (error) throw error;
-      setCurrentTemplate(template);
-      toast.success(
-        template === "text-only" ? "تم التبديل للقالب النصي"
-          : template === "a2004" ? "تم تفعيل قالب A2004 🎮"
-          : template === "modern-glass" ? "تم تفعيل قالب Modern Glass ✨"
-          : "تم التبديل للقالب المصور"
-      );
-      onUpdate?.();
-    } catch { toast.error("حدث خطأ أثناء التبديل"); }
     finally { setIsLoading(false); }
   };
 
@@ -266,71 +247,6 @@ const StoreOwnerActionsMenu = ({
               <div className="space-y-1">
                 <SectionTitle>المظهر والتصميم</SectionTitle>
                 <div className="bg-muted/30 rounded-2xl p-3 space-y-3">
-                  {/* تبديل القالب */}
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                      <Layout className="h-3.5 w-3.5" /> تصميم القائمة
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        onClick={() => handleTemplateChange("fast-response")}
-                        disabled={isLoading}
-                        className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${
-                          currentTemplate === "fast-response" || currentTemplate === "default"
-                            ? "shadow-sm bg-background"
-                            : "border-transparent bg-background/50 opacity-60 hover:opacity-100"
-                        }`}
-                        style={currentTemplate === "fast-response" || currentTemplate === "default"
-                          ? { borderColor: themeColor, color: themeColor }
-                          : { borderColor: 'transparent' }}
-                      >
-                        🖼️ مع الصور
-                      </button>
-                      <button
-                        onClick={() => handleTemplateChange("text-only")}
-                        disabled={isLoading}
-                        className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${
-                          currentTemplate === "text-only"
-                            ? "shadow-sm bg-background"
-                            : "border-transparent bg-background/50 opacity-60 hover:opacity-100"
-                        }`}
-                        style={currentTemplate === "text-only"
-                          ? { borderColor: themeColor, color: themeColor }
-                          : { borderColor: 'transparent' }}
-                      >
-                        📝 نصي فقط
-                      </button>
-                      <button
-                        onClick={() => handleTemplateChange("modern-glass")}
-                        disabled={isLoading}
-                        className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${
-                          currentTemplate === "modern-glass"
-                            ? "shadow-sm bg-background"
-                            : "border-transparent bg-background/50 opacity-60 hover:opacity-100"
-                        }`}
-                        style={currentTemplate === "modern-glass"
-                          ? { borderColor: "#ff7e5f", color: "#ff7e5f" }
-                          : { borderColor: 'transparent' }}
-                      >
-                        ✨ Modern Glass
-                      </button>
-                      <button
-                        onClick={() => handleTemplateChange("a2004")}
-                        disabled={isLoading}
-                        className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${
-                          currentTemplate === "a2004"
-                            ? "shadow-sm bg-background"
-                            : "border-transparent bg-background/50 opacity-60 hover:opacity-100"
-                        }`}
-                        style={currentTemplate === "a2004"
-                          ? { borderColor: "#8B5CF6", color: "#8B5CF6" }
-                          : { borderColor: 'transparent' }}
-                      >
-                        🎮 A2004
-                      </button>
-                    </div>
-                  </div>
-
                   {/* الوضع الداكن */}
                   <div className="flex items-center justify-between">
                     <Switch checked={darkMode} onCheckedChange={handleDarkModeToggle} disabled={isLoading} />

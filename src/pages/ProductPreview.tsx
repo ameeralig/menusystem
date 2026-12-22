@@ -341,7 +341,6 @@ const ProductPreview = () => {
               storeOwnerId={storeOwnerId}
               forceRefresh={forceRefresh}
               isEmployeeView={!!employee}
-              template={storeData.template}
               socialLinks={storeData.socialLinks}
               isStoreOwner={isStoreOwner}
               refreshData={refreshData}

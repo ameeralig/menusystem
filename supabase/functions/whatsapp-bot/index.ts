@@ -260,7 +260,7 @@ async function executeAction(action: string, params: any, userId: string, phone:
     case 'store_info': {
       const { data: settings } = await supabase
         .from('store_settings')
-        .select('store_name, slug, template, external_orders_enabled')
+        .select('store_name, slug, external_orders_enabled')
         .eq('user_id', userId)
         .maybeSingle();
       const { data: productCount } = await supabase

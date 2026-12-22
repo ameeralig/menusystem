@@ -14,7 +14,6 @@ interface UnifiedStoreData {
   logoUrl: string | null;
   fontSettings: FontSettings | undefined;
   darkMode: boolean;
-  template: string;
   isSuspended: boolean;
   adsEnabled: boolean;
   adsType: string | null;
@@ -69,7 +68,6 @@ export const useUnifiedStoreData = (slug: string | undefined) => {
           logo_url,
           font_settings,
           dark_mode,
-          template,
           is_suspended,
           ads_enabled,
           ads_type,
@@ -125,7 +123,6 @@ export const useUnifiedStoreData = (slug: string | undefined) => {
         logoUrl: data.logo_url,
         fontSettings: parsedFontSettings,
         darkMode: data.dark_mode || false,
-        template: data.template || "fast-response",
         isSuspended: (data as any).is_suspended || false,
         adsEnabled: (data as any).ads_enabled || false,
         adsType: (data as any).ads_type || null,

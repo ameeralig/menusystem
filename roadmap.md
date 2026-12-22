@@ -13,3 +13,9 @@
 - [x] Verify remaining menu flows, manual bot commands and removal regression checks: both store pages and removed games route checked; four manual-command tests and five database regression checks passed.
 - [x] Deploy updated manual bot, store integration and account deletion services.
 - [ ] Publish the updated interface to match the already-applied data removal; waits for the owner.
+
+# Default store template only
+
+- [x] Remove extra store templates, selection controls and template reads from active code.
+- [ ] Remove obsolete stored template setting and deploy updated manual bot.
+- [ ] Verify default store rendering and removal regression checks.
