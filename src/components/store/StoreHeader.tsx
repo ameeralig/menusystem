@@ -1,5 +1,6 @@
 
 import { CSSProperties, useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface FontSettings {
   storeName?: {
@@ -18,6 +19,25 @@ interface StoreHeaderProps {
 const StoreHeader = ({ storeName, colorTheme, fontSettings }: StoreHeaderProps) => {
   const [fontFaceLoaded, setFontFaceLoaded] = useState(false);
   const [fontId, setFontId] = useState<string>("");
+  const [visibleName, setVisibleName] = useState("");
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const name = storeName ?? "";
+    setVisibleName(reduceMotion ? name : "");
+    if (!name || reduceMotion) return;
+
+    // Keep Arabic diacritics and emoji together without separating joined letters in the markup.
+    const characters = name.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [];
+    let count = 0;
+    const timer = window.setInterval(() => {
+      count += 1;
+      setVisibleName(characters.slice(0, count).join(""));
+      if (count >= characters.length) window.clearInterval(timer);
+    }, Math.max(35, Math.min(110, 3000 / characters.length)));
+
+    return () => window.clearInterval(timer);
+  }, [storeName, reduceMotion]);
   
   useEffect(() => {
     if (fontSettings?.storeName?.isCustom && fontSettings?.storeName?.customFontUrl) {
@@ -128,8 +148,22 @@ const StoreHeader = ({ storeName, colorTheme, fontSettings }: StoreHeaderProps) 
       className={`text-6xl md:text-10xl font-bold text-center mb-0 ${isCustomColor ? '' : themeColors}`}
       style={getStoreNameStyle()}
       dir="rtl"
+      aria-label={storeName}
     >
-      {storeName}
+      <span className="inline-grid max-w-full" dir="auto" aria-hidden="true">
+        {/* Reserve the final dimensions so typing never shifts the products below. */}
+        <span className="invisible col-start-1 row-start-1">{storeName}</span>
+        <motion.span
+          key={`${storeName}-${visibleName}`}
+          className="col-start-1 row-start-1 text-start"
+          initial={reduceMotion ? false : { filter: "blur(3px)", opacity: 0.6 }}
+          animate={{ filter: "blur(0px)", opacity: 1 }}
+          transition={{ duration: reduceMotion ? 0 : 0.1, ease: "easeOut" }}
+          style={{ textShadow: "0 1px 1px hsl(var(--background) / 0.65), 0 0 12px hsl(var(--foreground) / 0.12)" }}
+        >
+          {reduceMotion ? storeName : visibleName}
+        </motion.span>
+      </span>
     </h1>
   ) : null;
 };
