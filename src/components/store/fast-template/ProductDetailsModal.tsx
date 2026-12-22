@@ -102,7 +102,7 @@ const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                     className={`w-full h-full object-cover transition-all duration-500 ${isImageLoaded ? 'opacity-100 scale-100' : 'opacity-70 scale-105 blur-sm'}`}
                   />
                   {/* شارات المنتج فوق الصورة */}
-                  <div className="absolute top-3 right-3 flex gap-2">
+                  <div className="absolute top-3 left-3 flex gap-2">
                     {product.is_new && (
                       <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-full font-medium shadow-lg">
                         جديد
