@@ -1,0 +1,1 @@
+ALTER TABLE public.store_settings DROP COLUMN IF EXISTS template;

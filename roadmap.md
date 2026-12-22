@@ -17,5 +17,5 @@
 # Default store template only
 
 - [x] Remove extra store templates, selection controls and template reads from active code.
-- [ ] Remove obsolete stored template setting and deploy updated manual bot.
-- [ ] Verify default store rendering and removal regression checks.
+- [x] Removed obsolete stored template setting and deployed updated manual bot.
+- [x] Verified default menus and sharing on checkpoint and gclup, removed-setting SQL check and four manual-bot tests.
