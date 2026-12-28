@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { Product } from '@/types/product';
+import { Product, getDiscountedPrice } from '@/types/product';
 
 interface MenuDownloadDialogProps {
   isOpen: boolean;
@@ -122,7 +122,7 @@ const generateMenuHTML = async (
               <div class="product-info">
                 <div class="product-name">${product.name}</div>
                 ${product.description ? `<div class="product-desc">${product.description}</div>` : ''}
-                <div class="product-price">${formatPrice(product.price)}</div>
+                <div class="product-price">${formatPrice(getDiscountedPrice(product.price, product.discount_percentage, product.original_price))}</div>
               </div>
             </div>
           `).join('')}

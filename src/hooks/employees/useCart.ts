@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Product } from "@/types/product";
+import { Product, getDiscountedPrice } from "@/types/product";
 
 export interface CartItem {
   product: Product;
@@ -24,7 +24,9 @@ export const useCart = () => {
         return updated;
       }
       
-      return [...prev, { product, quantity, notes }];
+      // السلة تحفظ السعر بعد الخصم، فتصح المجاميع والطلب والفاتورة
+      const price = getDiscountedPrice(product.price, product.discount_percentage, product.original_price);
+      return [...prev, { product: { ...product, price }, quantity, notes }];
     });
   };
 

@@ -28,7 +28,7 @@ const SalesManagement = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate("/dashboard")}
+                onClick={() => navigate(-1)}
                 className="hover:bg-primary/10"
               >
                 <ArrowRight className="h-5 w-5" />

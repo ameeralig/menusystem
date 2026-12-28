@@ -38,7 +38,7 @@ const AdminUsersTab = () => {
   const totalUsers = filteredUsers.length;
   const activeUsers = filteredUsers.filter(u => u.status === 'active').length;
   const suspendedUsers = filteredUsers.filter(u => u.status === 'suspended').length;
-  const pendingUsers = filteredUsers.filter(u => u.account_status === 'pending_approval').length;
+  const pendingUsers = filteredUsers.filter(u => u.account_status === 'pending').length;
 
   return (
     <div className="space-y-6">

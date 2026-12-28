@@ -158,7 +158,7 @@ const AdminLogin = () => {
                 type="button"
                 variant="link"
                 className="text-sm text-muted-foreground hover:text-primary"
-                onClick={() => navigate("/reset-password")}
+                onClick={() => navigate("/auth/reset-password")}
               >
                 نسيت كلمة المرور؟
               </Button>

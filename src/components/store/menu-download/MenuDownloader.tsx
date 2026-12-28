@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { Product } from '@/types/product';
+import { Product, getDiscountedPrice } from '@/types/product';
 
 interface MenuDownloaderProps {
   storeName: string;
@@ -128,7 +128,7 @@ const generateMenuHTML = async (
         <div class="product-info">
           <div class="product-header">
             <h3 class="product-name">${product.name}</h3>
-            <span class="product-price">${formatPrice(product.price)}</span>
+            <span class="product-price">${formatPrice(getDiscountedPrice(product.price, product.discount_percentage, product.original_price))}</span>
           </div>
           ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
           <div class="product-badges">

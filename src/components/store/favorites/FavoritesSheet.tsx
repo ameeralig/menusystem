@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Product } from "@/types/product";
+import { Product, getDiscountedPrice } from "@/types/product";
 import { optimizeImageUrl } from "@/utils/imageOptimizer";
 
 interface FavoritesSheetProps {
@@ -190,7 +190,7 @@ const FavoritesSheet: React.FC<FavoritesSheetProps> = ({
                               {product.name}
                             </h3>
                             <p className="text-white/90 text-xs font-medium">
-                              {formatPrice(product.price)} د.ع
+                              {formatPrice(getDiscountedPrice(product.price, product.discount_percentage, product.original_price))} د.ع
                             </p>
                           </div>
 

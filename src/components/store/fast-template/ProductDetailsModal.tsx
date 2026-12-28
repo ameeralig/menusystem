@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Product } from "@/types/product";
+import { Product, getDiscountedPrice } from "@/types/product";
 import { X, Edit, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -164,7 +164,7 @@ const ProductDetailsModal: React.FC<ProductDetailsModalProps> = ({
                     color: colorTheme?.startsWith('#') ? colorTheme : undefined 
                   }}
                 >
-                  {formatPrice(product.price)} د.ع
+                  {formatPrice(getDiscountedPrice(product.price, product.discount_percentage, product.original_price))} د.ع
                 </div>
 
                 {/* الوصف */}

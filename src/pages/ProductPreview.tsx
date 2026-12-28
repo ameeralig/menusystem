@@ -119,32 +119,6 @@ const ProductPreview = () => {
     initializeStoreData();
   }, [storeOwnerId, isLoading, employee, slug]);
 
-  // تحسين meta tags - إنشاء مرة واحدة فقط
-  useEffect(() => {
-    const metaConfigs = [
-      { name: 'Cache-Control', content: 'no-cache, no-store, must-revalidate' },
-      { name: 'Pragma', content: 'no-cache' },
-      { name: 'Expires', content: '0' }
-    ];
-
-    const createdTags: HTMLMetaElement[] = [];
-
-    metaConfigs.forEach(config => {
-      let metaTag = document.querySelector(`meta[name="${config.name}"]`) as HTMLMetaElement;
-      if (!metaTag) {
-        metaTag = document.createElement('meta');
-        metaTag.setAttribute('name', config.name);
-        metaTag.setAttribute('content', config.content);
-        document.head.appendChild(metaTag);
-        createdTags.push(metaTag);
-      }
-    });
-
-    return () => {
-      createdTags.forEach(tag => tag.remove());
-    };
-  }, []);
-
   // تحسين realtime subscriptions مع debounce أطول
   useEffect(() => {
     if (!storeOwnerId || !isAutoRefresh) return;

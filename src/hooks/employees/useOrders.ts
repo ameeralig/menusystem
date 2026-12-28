@@ -56,7 +56,11 @@ export const useOrders = () => {
         .from("order_items")
         .insert(orderItems);
 
-      if (itemsError) throw itemsError;
+      if (itemsError) {
+        // لا نترك طلباً فارغاً بمبلغ بدون عناصر
+        await supabase.from("orders").delete().eq("id", order.id);
+        throw itemsError;
+      }
 
       // تحديث سجل المبيعات اليومي للموظف
       await updateEmployeeDailySales(storeOwnerId, employeeId, totalAmount);
