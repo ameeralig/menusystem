@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { Resend } from "https://esm.sh/resend@2.0.0"
@@ -15,7 +14,67 @@ interface RequestBody {
   newPassword?: string;
 }
 
-const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
+const MAX_ATTEMPTS = 5
+const MAX_CODES_PER_HOUR = 5
+const RESEND_WAIT_SECONDS = 45
+
+const resend = new Resend(Deno.env.get('RESEND_API_KEY'))
+
+const admin = createClient(
+  Deno.env.get('SUPABASE_URL') ?? '',
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  { auth: { autoRefreshToken: false, persistSession: false } }
+)
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+}
+
+// listUsers لا يدعم الفلترة بالبريد، لذلك نمر على كل الصفحات ونطابق البريد حرفياً
+async function findUserByEmail(email: string) {
+  const perPage = 200
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage })
+    if (error) throw error
+    const user = data.users.find((u) => u.email?.toLowerCase() === email)
+    if (user) return user
+    if (data.users.length < perPage) return null
+  }
+}
+
+function genOtp() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0]
+  return String(100000 + (n % 900000))
+}
+
+// يعيد سجل الرمز إن كان صحيحاً، ويحسب كل محاولة قبل المقارنة
+async function checkOtp(email: string, otp: string) {
+  const { data: row } = await admin
+    .from('password_reset_otps')
+    .select('*')
+    .eq('email', email)
+    .eq('is_used', false)
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (!row || row.attempts >= MAX_ATTEMPTS) return null
+
+  // تحديث مشروط حتى لا تتجاوز الطلبات المتوازية حد المحاولات
+  const { data: counted } = await admin
+    .from('password_reset_otps')
+    .update({ attempts: row.attempts + 1 })
+    .eq('id', row.id)
+    .eq('attempts', row.attempts)
+    .select('id')
+
+  if (!counted?.length || row.otp_code !== otp) return null
+  return row
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -23,278 +82,91 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
+    const body: RequestBody = await req.json()
+    const email = String(body.email || '').trim().toLowerCase()
+    const otp = String(body.otp || '').trim()
+    const { action, newPassword } = body
 
-    const { email, action, otp, newPassword }: RequestBody = await req.json()
-    console.log('Received request with action:', action, 'and email:', email)
+    if (!email) return json({ error: 'البريد الإلكتروني مطلوب' }, 400)
 
     if (action === 'send') {
-      // Generate 6-digit OTP
-      const otpCode = Math.floor(100000 + Math.random() * 900000).toString()
-      console.log('Generated OTP:', otpCode)
-      
-      // Get user from auth system
-      const { data: { users }, error: userError } = await supabaseClient.auth.admin.listUsers({
-        filter: `email.eq.${email}`
-      })
-      
-      console.log('User lookup result:', { users, userError })
-
-      if (userError || !users || users.length === 0) {
-        console.error('User not found:', userError)
-        return new Response(
-          JSON.stringify({ error: 'User not found' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      }
-
-      const user = users[0]
-
-      // Store OTP in database
-      const { error: otpError } = await supabaseClient
+      const { data: recent, error: recentError } = await admin
         .from('password_reset_otps')
-        .insert({
-          user_id: user.id,
-          email,
-          otp_code: otpCode,
-        })
+        .select('created_at')
+        .eq('email', email)
+        .gt('created_at', new Date(Date.now() - 3600_000).toISOString())
+        .order('created_at', { ascending: false })
+      if (recentError) throw recentError
 
-      if (otpError) {
-        console.error('Error storing OTP:', otpError)
-        return new Response(
-          JSON.stringify({ error: 'Failed to generate OTP' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+      if (recent && recent.length >= MAX_CODES_PER_HOUR) {
+        return json({ error: 'طلبت رموزاً كثيرة، حاول بعد ساعة' }, 429)
+      }
+      if (recent?.[0] && Date.now() - new Date(recent[0].created_at).getTime() < RESEND_WAIT_SECONDS * 1000) {
+        return json({ error: 'انتظر قليلاً قبل طلب رمز جديد' }, 429)
       }
 
-      try {
-        console.log('Attempting to send email with Resend...')
-        const emailResponse = await resend.emails.send({
-          from: 'onboarding@resend.dev',
-          to: email,
-          subject: 'رمز التحقق لإعادة تعيين كلمة المرور',
-          html: `
-            <!DOCTYPE html>
-            <html dir="rtl" lang="ar">
-              <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <style>
-                  body {
-                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-                    line-height: 1.6;
-                    color: #333;
-                    margin: 0;
-                    padding: 0;
-                    background-color: #f9fafb;
-                  }
-                  .container {
-                    max-width: 600px;
-                    margin: 0 auto;
-                    padding: 40px 20px;
-                    background-color: #ffffff;
-                    border-radius: 8px;
-                    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                  }
-                  .header {
-                    text-align: center;
-                    margin-bottom: 30px;
-                  }
-                  .title {
-                    color: #1f2937;
-                    font-size: 24px;
-                    font-weight: bold;
-                    margin-bottom: 10px;
-                  }
-                  .subtitle {
-                    color: #6b7280;
-                    font-size: 16px;
-                    margin-bottom: 30px;
-                  }
-                  .otp-container {
-                    background-color: #f3f4f6;
-                    border-radius: 6px;
-                    padding: 20px;
-                    margin: 20px 0;
-                    text-align: center;
-                  }
-                  .otp-code {
-                    font-size: 32px;
-                    font-weight: bold;
-                    color: #4f46e5;
-                    letter-spacing: 4px;
-                    font-family: monospace;
-                    direction: ltr;
-                    display: inline-block;
-                  }
-                  .footer {
-                    margin-top: 30px;
-                    text-align: center;
-                    color: #6b7280;
-                    font-size: 14px;
-                  }
-                  .warning {
-                    color: #dc2626;
-                    font-size: 14px;
-                    margin-top: 20px;
-                  }
-                </style>
-              </head>
-              <body>
-                <div class="container">
-                  <div class="header">
-                    <h1 class="title">إعادة تعيين كلمة المرور</h1>
-                    <p class="subtitle">لقد تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك</p>
-                  </div>
-                  
-                  <div style="text-align: right;">
-                    <p>مرحباً،</p>
-                    <p>لإعادة تعيين كلمة المرور الخاصة بك، يرجى استخدام رمز التحقق التالي:</p>
-                  </div>
+      const user = await findUserByEmail(email)
+      // نفس الرد سواء وُجد الحساب أم لا، حتى لا يُعرف من هو مسجل
+      if (!user) return json({ message: 'OTP sent successfully' })
 
-                  <div class="otp-container">
-                    <div class="otp-code">${otpCode}</div>
-                    <p style="margin-top: 10px; color: #4b5563;">هذا الرمز صالح لمدة 10 دقائق فقط</p>
-                  </div>
+      const otpCode = genOtp()
+      const { error: otpError } = await admin
+        .from('password_reset_otps')
+        .insert({ user_id: user.id, email, otp_code: otpCode })
+      if (otpError) throw otpError
 
-                  <div style="text-align: right;">
-                    <p>إذا لم تقم بطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذا البريد الإلكتروني.</p>
-                    <p class="warning">لا تشارك رمز التحقق هذا مع أي شخص.</p>
-                  </div>
-
-                  <div class="footer">
-                    <p>مع أطيب التحيات،<br>فريق الدعم</p>
-                  </div>
-                </div>
-              </body>
-            </html>
-          `
-        });
-
-        console.log('Email sent successfully with Resend:', emailResponse)
-        return new Response(
-          JSON.stringify({ message: 'OTP sent successfully' }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      } catch (emailError) {
+      const { error: emailError } = await resend.emails.send({
+        from: 'onboarding@resend.dev',
+        to: email,
+        subject: 'رمز التحقق لإعادة تعيين كلمة المرور',
+        html: `
+          <div dir="rtl" style="font-family: sans-serif; text-align: center; color: #1f2937">
+            <h2>إعادة تعيين كلمة المرور</h2>
+            <p>استخدم رمز التحقق التالي. الرمز صالح لمدة 10 دقائق.</p>
+            <p dir="ltr" style="font-size: 32px; font-weight: bold; letter-spacing: 4px">${otpCode}</p>
+            <p style="color: #dc2626">لا تشارك هذا الرمز مع أي شخص. إذا لم تطلبه فتجاهل الرسالة.</p>
+          </div>`,
+      })
+      if (emailError) {
         console.error('Error sending email with Resend:', emailError)
-        return new Response(
-          JSON.stringify({ error: 'Failed to send email', details: emailError }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+        return json({ error: 'تعذر إرسال البريد' }, 500)
       }
+      return json({ message: 'OTP sent successfully' })
     }
 
     if (action === 'verify') {
-      if (!otp) {
-        return new Response(
-          JSON.stringify({ error: 'OTP is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+      if (!(await checkOtp(email, otp))) {
+        return json({ error: 'الرمز غير صحيح أو منتهي الصلاحية' }, 400)
       }
-
-      console.log('Verifying OTP:', otp, 'for email:', email)
-
-      // Verify OTP
-      const { data: otpData, error: otpError } = await supabaseClient
-        .from('password_reset_otps')
-        .select('*')
-        .eq('email', email)
-        .eq('otp_code', otp)
-        .eq('is_used', false)
-        .gt('expires_at', new Date().toISOString())
-        .single()
-
-      console.log('OTP verification result:', { otpData, otpError })
-
-      if (otpError || !otpData) {
-        return new Response(
-          JSON.stringify({ error: 'Invalid or expired OTP' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      }
-
-      // Mark OTP as used
-      const { error: updateError } = await supabaseClient
-        .from('password_reset_otps')
-        .update({ is_used: true })
-        .eq('id', otpData.id)
-
-      if (updateError) {
-        console.error('Error marking OTP as used:', updateError)
-      }
-
-      return new Response(
-        JSON.stringify({ message: 'OTP verified successfully' }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return json({ message: 'OTP verified successfully' })
     }
 
     if (action === 'reset') {
-      if (!newPassword) {
-        return new Response(
-          JSON.stringify({ error: 'New password is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+      if (!newPassword || newPassword.length < 6) {
+        return json({ error: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' }, 400)
       }
 
-      console.log('Resetting password for email:', email)
+      // لا تغيير لكلمة المرور بدون رمز صحيح
+      const row = await checkOtp(email, otp)
+      if (!row) return json({ error: 'الرمز غير صحيح أو منتهي الصلاحية' }, 400)
 
-      // Get user from auth system
-      const { data: { users }, error: userError } = await supabaseClient.auth.admin.listUsers({
-        filter: `email.eq.${email}`
+      const { data: owner } = await admin.auth.admin.getUserById(row.user_id)
+      if (owner?.user?.email?.toLowerCase() !== email) {
+        return json({ error: 'تعذر تغيير كلمة المرور، اطلب رمزاً جديداً' }, 400)
+      }
+
+      const { error: updateError } = await admin.auth.admin.updateUserById(row.user_id, {
+        password: newPassword,
       })
+      if (updateError) throw updateError
 
-      if (userError || !users || users.length === 0) {
-        console.error('User not found:', userError)
-        return new Response(
-          JSON.stringify({ error: 'User not found' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      }
-
-      const user = users[0]
-
-      // Update password
-      const { error: updateError } = await supabaseClient.auth.admin.updateUserById(
-        user.id,
-        { password: newPassword }
-      )
-
-      if (updateError) {
-        console.error('Error updating password:', updateError)
-        return new Response(
-          JSON.stringify({ error: 'Failed to update password', details: updateError }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      }
-
-      console.log('Password updated successfully')
-      return new Response(
-        JSON.stringify({ message: 'Password updated successfully' }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      await admin.from('password_reset_otps').update({ is_used: true }).eq('email', email)
+      return json({ message: 'Password updated successfully' })
     }
 
-    return new Response(
-      JSON.stringify({ error: 'Invalid action' }),
-      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
-
+    return json({ error: 'Invalid action' }, 400)
   } catch (error) {
     console.error('Unexpected error:', error)
-    return new Response(
-      JSON.stringify({ error: 'Internal server error', details: error }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return json({ error: 'حدث خطأ غير متوقع' }, 500)
   }
 })

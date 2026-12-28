@@ -89,8 +89,10 @@ const Signup = () => {
       });
       if (error) throw error;
       if (data.user) {
-        await supabase.from("user_roles").insert({ user_id: data.user.id, role: "user" });
-        await supabase.from("store_settings").insert({ user_id: data.user.id, slug: values.slug });
+        const { error: storeError } = await supabase
+          .from("store_settings")
+          .insert({ user_id: data.user.id, slug: values.slug });
+        if (storeError) throw new Error("تم إنشاء الحساب لكن تعذر حجز نطاق المتجر، تواصل مع الدعم");
         setSignupSuccess(true);
       }
     } catch (error: any) {

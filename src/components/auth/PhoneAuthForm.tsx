@@ -7,19 +7,13 @@ import { supabase } from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { Phone, KeyRound, User, Store, Loader2, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getFunctionErrorMessage } from "@/utils/errorHandling";
 
 type Mode = "login" | "signup";
 type Step = "phone" | "details" | "otp";
 
 interface PhoneAuthFormProps {
   mode: Mode;
-}
-
-function normalizePhone(raw: string): string {
-  let p = (raw || "").replace(/\D/g, "");
-  if (p.startsWith("00")) p = p.slice(2);
-  if (p.startsWith("0")) p = "964" + p.slice(1);
-  return p;
 }
 
 export function PhoneAuthForm({ mode }: PhoneAuthFormProps) {
@@ -57,8 +51,9 @@ export function PhoneAuthForm({ mode }: PhoneAuthFormProps) {
       const { data, error } = await supabase.functions.invoke("phone-auth", {
         body: { action: "send_otp", phone, purpose: isSignup ? "signup" : "login" },
       });
-      if (error || data?.error) throw new Error(data?.error || error?.message);
-      toast({ title: "تم إرسال الرمز", description: "تحقق من رسائل SMS على هاتفك" });
+      if (error) throw new Error(await getFunctionErrorMessage(error, "تعذر إرسال الرمز"));
+      if (data?.error) throw new Error(data.error);
+      toast({ title: "تم إرسال الرمز", description: data?.message });
       setStep("otp");
       startResendTimer();
       return true;
@@ -132,7 +127,8 @@ export function PhoneAuthForm({ mode }: PhoneAuthFormProps) {
       }
 
       const { data, error } = await supabase.functions.invoke("phone-auth", { body: payload });
-      if (error || data?.error) throw new Error(data?.error || error?.message);
+      if (error) throw new Error(await getFunctionErrorMessage(error, "تعذر التحقق من الرمز"));
+      if (data?.error) throw new Error(data.error);
 
       const { error: vErr } = await supabase.auth.verifyOtp({
         email: data.email,
@@ -195,7 +191,7 @@ export function PhoneAuthForm({ mode }: PhoneAuthFormProps) {
             </div>
             <p className="text-xs text-muted-foreground flex items-center gap-1.5">
               <MessageCircle className="h-3 w-3 text-emerald-500" />
-              سيتم إرسال رمز التحقق عبر SMS
+              سيتم إرسال رمز التحقق عبر واتساب أو SMS
             </p>
           </div>
           <Button
@@ -280,7 +276,7 @@ export function PhoneAuthForm({ mode }: PhoneAuthFormProps) {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              تم إرسال الرمز إلى SMS على الرقم {phone}
+              تم إرسال الرمز إلى الرقم {phone}
             </p>
           </div>
           <Button className="w-full h-12 font-semibold" onClick={handleVerify} disabled={loading || otp.length !== 6}>

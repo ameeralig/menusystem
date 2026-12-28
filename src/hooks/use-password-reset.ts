@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { getErrorMessage } from "@/utils/errorHandling";
+import { getFunctionErrorMessage } from "@/utils/errorHandling";
 
 interface UsePasswordResetProps {
   onSuccess: () => void;
@@ -29,7 +29,7 @@ export const usePasswordReset = ({ onSuccess }: UsePasswordResetProps) => {
       if (error) {
         toast({
           title: "خطأ",
-          description: getErrorMessage(error),
+          description: await getFunctionErrorMessage(error, "تعذر إرسال الرمز"),
           variant: "destructive",
         });
       } else {
@@ -63,7 +63,7 @@ export const usePasswordReset = ({ onSuccess }: UsePasswordResetProps) => {
       if (error) {
         toast({
           title: "خطأ",
-          description: getErrorMessage(error),
+          description: await getFunctionErrorMessage(error, "الرمز غير صحيح"),
           variant: "destructive",
         });
       } else {
@@ -91,13 +91,13 @@ export const usePasswordReset = ({ onSuccess }: UsePasswordResetProps) => {
 
     try {
       const { error } = await supabase.functions.invoke('handle-password-reset', {
-        body: { email, newPassword, action: 'reset' }
+        body: { email, otp, newPassword, action: 'reset' }
       });
 
       if (error) {
         toast({
           title: "خطأ",
-          description: getErrorMessage(error),
+          description: await getFunctionErrorMessage(error, "تعذر تغيير كلمة السر"),
           variant: "destructive",
         });
       } else {

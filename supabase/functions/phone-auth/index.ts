@@ -66,7 +66,20 @@ async function sendSMS(phone: string, message: string) {
 }
 
 function genOtp() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  const n = crypto.getRandomValues(new Uint32Array(1))[0];
+  return String(100000 + (n % 900000));
+}
+
+// listUsers يرجع 50 مستخدماً فقط افتراضياً، لذلك نمر على كل الصفحات
+async function findUserByEmail(email: string) {
+  const perPage = 200;
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const user = data.users.find((u: any) => u.email === email);
+    if (user) return user;
+    if (data.users.length < perPage) return null;
+  }
 }
 
 async function issueSession(email: string) {
@@ -103,8 +116,7 @@ serve(async (req) => {
 
       const email = phoneToEmail(phone);
       if (purpose !== 'visitor') {
-        const { data: existing } = await admin.auth.admin.listUsers();
-        const found = existing?.users?.find((u: any) => u.email === email);
+        const found = await findUserByEmail(email);
         if (purpose === 'login' && !found) {
           return json({ error: 'لا يوجد حساب مرتبط بهذا الرقم' }, 404);
         }
@@ -169,8 +181,14 @@ serve(async (req) => {
       if (otpRow.attempts >= 5) {
         return json({ error: 'تجاوزت عدد المحاولات المسموح بها' }, 429);
       }
-      if (otpRow.otp_code !== otp) {
-        await admin.from('phone_otps').update({ attempts: otpRow.attempts + 1 }).eq('id', otpRow.id);
+      // تحديث مشروط حتى لا تتجاوز الطلبات المتوازية حد المحاولات
+      const { data: counted } = await admin
+        .from('phone_otps')
+        .update({ attempts: otpRow.attempts + 1 })
+        .eq('id', otpRow.id)
+        .eq('attempts', otpRow.attempts)
+        .select('id');
+      if (!counted?.length || otpRow.otp_code !== otp) {
         return json({ error: 'الرمز غير صحيح' }, 401);
       }
 
@@ -205,8 +223,7 @@ serve(async (req) => {
       }
 
       if (purpose === 'visitor') {
-        const { data: existing } = await admin.auth.admin.listUsers();
-        const found = existing?.users?.find((u: any) => u.email === email);
+        const found = await findUserByEmail(email);
         if (!found) {
           const fullName = String(body.full_name || '').trim();
           const { data: created, error: createErr } = await admin.auth.admin.createUser({
