@@ -153,7 +153,7 @@ const PlatformStats = () => {
                   {/* الرقم */}
                   <div className="text-center">
                     <div className="text-2xl sm:text-3xl md:text-4xl font-black text-white mb-1">
-                      <AnimatedCounter end={item.value} duration={2.5} suffix="+" />
+                      <AnimatedCounter end={item.value} duration={2.5} />
                     </div>
                     <p className="text-sm sm:text-base text-white/60 font-bold">{item.label}</p>
                   </div>

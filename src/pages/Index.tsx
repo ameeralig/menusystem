@@ -277,7 +277,7 @@ const Index = () => {
                   جاهز لإنشاء منيوك الرقمي؟
                 </h2>
                 <p className="text-white/70 text-base sm:text-lg max-w-xl mx-auto mb-8 font-bold">
-                  انضم لآلاف المطاعم والمقاهي التي تستخدم QRM
+                  انضم إلى المطاعم والمقاهي التي تستخدم QRM
                 </p>
                 <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
                   <Button

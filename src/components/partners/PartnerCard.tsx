@@ -3,14 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 interface PartnerCardProps {
-  userId: string;
   fullName: string;
   avatarUrl: string | null;
   storeName: string | null;
   slug: string | null;
 }
 
-const PartnerCard = ({ userId, fullName, avatarUrl, storeName, slug }: PartnerCardProps) => {
+const PartnerCard = ({ fullName, avatarUrl, storeName, slug }: PartnerCardProps) => {
   const navigate = useNavigate();
 
   const getInitials = (name: string) => {
@@ -33,6 +32,9 @@ const PartnerCard = ({ userId, fullName, avatarUrl, storeName, slug }: PartnerCa
       whileHover={{ y: -5, scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && handleClick()}
       className="cursor-pointer group"
     >
       <div className="relative p-4 sm:p-5 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 overflow-hidden">

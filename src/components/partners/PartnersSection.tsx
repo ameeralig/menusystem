@@ -26,7 +26,8 @@ const PartnersSection = () => {
         const { data: storeSettings, error: storeError } = await supabase
           .from('store_settings')
           .select('user_id, store_name, slug')
-          .not('slug', 'is', null);
+          .not('slug', 'is', null)
+          .not('is_suspended', 'is', true);
 
         if (storeError) throw storeError;
 
@@ -125,7 +126,6 @@ const PartnersSection = () => {
               viewport={{ once: true }}
             >
               <PartnerCard
-                userId={partner.id}
                 fullName={partner.full_name || ""}
                 avatarUrl={partner.avatar_url}
                 storeName={partner.store_name}

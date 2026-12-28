@@ -49,7 +49,7 @@ const AnimatedCounter = ({ end, duration = 2, suffix = "", prefix = "" }: Animat
     if (num >= 1000) {
       return (num / 1000).toFixed(num >= 10000 ? 0 : 1) + "K";
     }
-    return num.toLocaleString('ar-EG');
+    return num.toLocaleString('en-US');
   };
 
   return (
