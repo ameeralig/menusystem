@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { deny, getCaller } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -129,6 +130,10 @@ serve(async (req) => {
   }
 
   try {
+    const caller = await getCaller(req);
+    if (!caller) return deny(401, corsHeaders);
+    if (!caller.isAdmin) return deny(403, corsHeaders);
+
     const credentials = getR2Credentials();
     
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

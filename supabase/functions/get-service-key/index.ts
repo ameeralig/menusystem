@@ -1,112 +1,73 @@
-
+// بيانات للوحة الأدمن فقط (الاسم قديم، الدالة لا ترجع أي مفتاح)
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.24.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { deny, getCaller } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
 serve(async (req) => {
-  // مع CORS تعامل طلبات التهيئة
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    const caller = await getCaller(req);
+    if (!caller) return deny(401, corsHeaders);
+    if (!caller.isAdmin) return deny(403, corsHeaders);
+
     const { action, days } = await req.json();
-
-    if (!action) {
-      return new Response(
-        JSON.stringify({ error: 'الإجراء مطلوب' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    console.log(`تنفيذ الإجراء: ${action}`);
-
-    // إنشاء عميل Supabase باستخدام مفتاح الخدمة
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-
-    if (!supabaseUrl || !serviceRoleKey) {
-      console.error('متغيرات البيئة مفقودة');
-      throw new Error('متغيرات البيئة مفقودة');
-    }
-
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
-
-    // تحقق من مصادقة المستخدم
-    const authHeader = req.headers.get('authorization') || '';
-    let token = authHeader.replace('Bearer ', '');
-    
-    // تخطي التحقق لأغراض التطوير - قم بإزالة هذا في الإنتاج
-    if (!token || token === "null") {
-      console.log('لا يوجد رمز مصادقة، استخدام مصادقة مؤقتة للتطوير');
-      // استخدام معرف مؤقت لاختبار التطوير - في الإنتاج، يجب رفض الطلب هنا
-      token = 'development_token';
-    }
-
-    // معالجة طلب جلب المستخدمين
-    if (action === 'get_users') {
-      console.log('جلب قائمة المستخدمين');
-      // باستخدام serviceRole، يمكننا الوصول إلى قائمة المستخدمين
-      const { data, error } = await supabase.auth.admin.listUsers();
-
-      if (error) {
-        console.error('خطأ في جلب المستخدمين:', error);
-        throw error;
-      }
-
-      return new Response(
-        JSON.stringify({ users: data.users }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-    // معالجة طلب جلب بيانات تسجيلات الدخول
-    else if (action === 'get_login_activities') {
-      const daysToFetch = days || 30; // استخدام 30 يوم افتراضياً إذا لم يتم تحديد عدد الأيام
-      console.log(`جلب سجل النشاط للـ ${daysToFetch} الأخيرة`);
-      
-      // استدعاء الدالة التي أنشأناها في قاعدة البيانات
-      // تخطي الدالة في التطوير وإنشاء بيانات وهمية
-      try {
-        // إنشاء بيانات وهمية للتطوير
-        const activities = [];
-        const today = new Date();
-        
-        for (let i = 0; i < daysToFetch; i++) {
-          const date = new Date(today);
-          date.setDate(date.getDate() - i);
-          const dateStr = date.toISOString().split('T')[0];
-          
-          activities.push({
-            date: dateStr,
-            count: Math.floor(Math.random() * 20) + 1
-          });
-        }
-        
-        return new Response(
-          JSON.stringify({ activities }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      } catch (error) {
-        console.error('خطأ في جلب بيانات النشاط:', error);
-        throw error;
-      }
-    }
-    else {
-      console.error(`إجراء غير معروف: ${action}`);
-      return new Response(
-        JSON.stringify({ error: 'إجراء غير معروف' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-  } catch (error) {
-    console.error('حدث خطأ:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
+
+    if (action === 'get_users') {
+      const users = [];
+      const perPage = 200;
+      for (let page = 1; ; page++) {
+        const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
+        if (error) throw error;
+        users.push(...data.users);
+        if (data.users.length < perPage) break;
+      }
+      return json({ users });
+    }
+
+    if (action === 'get_login_activities') {
+      const count = Math.min(Math.max(Number(days) || 30, 1), 90);
+      const since = new Date(Date.now() - count * 86400_000).toISOString();
+      const perDay = new Map<string, number>();
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .from('user_activity_logs')
+          .select('created_at')
+          .eq('action_type', 'login')
+          .gte('created_at', since)
+          .order('created_at')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        for (const row of data) {
+          const day = String(row.created_at).slice(0, 10);
+          perDay.set(day, (perDay.get(day) || 0) + 1);
+        }
+        if (data.length < pageSize) break;
+      }
+      return json({ activities: [...perDay].map(([date, n]) => ({ date, count: n })) });
+    }
+
+    return json({ error: 'إجراء غير معروف' }, 400);
+  } catch (error) {
+    console.error('get-service-key error:', error);
+    return json({ error: 'حدث خطأ غير متوقع' }, 500);
   }
 });

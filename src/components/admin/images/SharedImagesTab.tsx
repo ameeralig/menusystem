@@ -19,7 +19,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { uploadToCloudflareR2 } from "@/utils/cloudflareR2Upload";
-import { formatBytes } from "@/utils/cloudinaryUpload";
+import { formatBytes } from "@/utils/cloudflareR2Upload";
 import { 
   Dialog,
   DialogContent,

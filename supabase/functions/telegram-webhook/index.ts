@@ -71,6 +71,7 @@ async function uploadPhotoToR2(userId: string, fileBytes: Uint8Array, filename: 
     form.append("folder", "products");
     const r = await fetch(`${SUPABASE_URL}/functions/v1/cloudflare-r2-upload`, {
       method: "POST",
+      headers: { Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
       body: form,
     });
     const data = await r.json();

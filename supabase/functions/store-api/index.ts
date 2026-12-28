@@ -64,7 +64,7 @@ serve(async (req) => {
       }
 
       if (action === 'product_update') {
-        const { id, ...updateData } = data;
+        const { id, user_id: _ignored, ...updateData } = data;
         const { error } = await supabase
           .from('products')
           .update(updateData)
@@ -122,7 +122,7 @@ serve(async (req) => {
       }
 
       if (action === 'category_update') {
-        const { category, ...updateData } = data;
+        const { category, id: _id, user_id: _ignored, ...updateData } = data;
         const { error } = await supabase
           .from('category_images')
           .update(updateData)

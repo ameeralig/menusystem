@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { deny, getCaller } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -181,6 +182,8 @@ serve(async (req) => {
   }
   
   try {
+    const caller = await getCaller(req);
+    if (!caller) return deny(401, corsHeaders);
     console.log('[R2-Upload] بدء معالجة الطلب');
     
     // الحصول على بيانات الاعتماد
@@ -190,8 +193,15 @@ serve(async (req) => {
     // تحليل البيانات
     const formData = await req.formData();
     const file = formData.get('file') as File;
-    const userId = formData.get('userId') as string || 'anonymous';
-    const folder = formData.get('folder') as string || 'uploads';
+    const requestedUser = String(formData.get('userId') || '');
+    // الأدمن والاستدعاء الداخلي فقط يحق لهم الرفع نيابةً عن مستخدم آخر
+    const userId = (caller.isAdmin && requestedUser) || caller.id;
+    const folder = String(formData.get('folder') || 'uploads')
+      .split('/')
+      .map((part) => part.replace(/[^\p{L}\p{N}_-]/gu, ''))
+      .filter(Boolean)
+      .join('/') || 'uploads';
+    if (!userId || !/^[A-Za-z0-9-]+$/.test(userId)) return deny(403, corsHeaders);
     
     if (!file) {
       console.error('[R2-Upload] لم يتم تقديم ملف');
@@ -201,6 +211,13 @@ serve(async (req) => {
       );
     }
     
+    if (!/\.(jpe?g|png|gif|webp|ico)$/i.test(file.name) || file.size > 10 * 1024 * 1024) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'يُسمح بالصور فقط وبحجم لا يتجاوز 10 ميغابايت' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     console.log(`[R2-Upload] معالجة الملف: ${file.name}, الحجم: ${file.size}`);
     
     // توليد مسار فريد

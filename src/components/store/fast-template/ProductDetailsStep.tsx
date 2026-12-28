@@ -9,7 +9,7 @@ import { Upload, ImagePlus, Link as LinkIcon, Star, TrendingUp, ChevronRight, X,
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import ImageRepositoryPicker from "@/components/shared/ImageRepositoryPicker";
-import { formatBytes } from "@/utils/cloudinaryUpload";
+import { formatBytes } from "@/utils/cloudflareR2Upload";
 
 export interface ProductFormData {
   name: string;

@@ -9,20 +9,8 @@ verify_jwt = true
 [functions."manage-user"]
 verify_jwt = true
 
-[functions."create-system-stats"]
-verify_jwt = true
-
-[functions."update-system-stats"]
-verify_jwt = true
-
-[functions."check-notifications-table"]
-verify_jwt = true
-
 [functions."handle-password-reset"]
 verify_jwt = false
-
-[functions."setup-notifications-rpcs"]
-verify_jwt = true
 
 [functions."cleanup-feedback"]
 verify_jwt = false
@@ -43,9 +31,6 @@ verify_jwt = false
 
 [functions."cleanup-orphaned-files"]
 verify_jwt = true
-
-[functions."cloudinary-optimize"]
-verify_jwt = false
 
 [functions."cloudflare-r2-upload"]
 verify_jwt = false

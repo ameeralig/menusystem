@@ -93,9 +93,10 @@ serve(async (req) => {
       .from('user_roles')
       .select('role')
       .eq('user_id', user.id)
-      .single();
+      .eq('role', 'admin')
+      .maybeSingle();
     
-    if (roleError || !roleData || roleData.role !== 'admin') {
+    if (roleError || !roleData) {
       console.error('المستخدم ليس لديه صلاحيات المسؤول:', user.id);
       return new Response(
         JSON.stringify({ error: 'ممنوع: مطلوب صلاحيات المسؤول' }),
@@ -115,7 +116,7 @@ serve(async (req) => {
       
       const { error: banError } = await supabase.auth.admin.updateUserById(
         userId,
-        { banned_until: oneYearFromNow.toISOString() }
+        { ban_duration: '8760h' }
       );
       
       if (banError) {
@@ -134,7 +135,7 @@ serve(async (req) => {
       
       const { error: unbanError } = await supabase.auth.admin.updateUserById(
         userId,
-        { banned_until: null }
+        { ban_duration: 'none' }
       );
       
       if (unbanError) {
@@ -235,7 +236,15 @@ serve(async (req) => {
           console.log(`إرسال إشعار لجميع المستخدمين: ${messageAll}`);
           
           // الحصول على جميع المستخدمين
-          const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers();
+          // كل الصفحات وليس أول 50 مستخدماً فقط
+          const usersData = { users: [] as { id: string }[] };
+          let usersError = null;
+          for (let page = 1; !usersError; page++) {
+            const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
+            usersError = error;
+            usersData.users.push(...(data?.users ?? []));
+            if ((data?.users?.length ?? 0) < 200) break;
+          }
           
           if (usersError) {
             console.error('خطأ في جلب قائمة المستخدمين:', usersError);
@@ -317,6 +326,7 @@ serve(async (req) => {
         userId,
         { 
           user_metadata: {
+            ...userData?.user?.user_metadata,
             account_status: 'active',
             phone: userData?.user?.user_metadata?.phone || null,
             username: userData?.user?.user_metadata?.username || null
