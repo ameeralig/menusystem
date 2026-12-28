@@ -310,7 +310,7 @@ const Index = () => {
               
               <div className="text-center md:text-right">
                 <p className="text-white/60 text-sm font-bold">
-                  جميع الحقوق محفوظة © {new Date().getFullYear()} QRM
+                  جميع الحقوق محفوظة © {new Date().getFullYear()} QRM · v{__APP_VERSION__}
                 </p>
               </div>
             </div>
