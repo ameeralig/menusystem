@@ -186,7 +186,7 @@ const UserDetailsPage = () => {
           </div>
 
           {/* Activity Info */}
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid gap-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -234,22 +234,6 @@ const UserDetailsPage = () => {
                       {userDetails.employee_system_enabled ? "مفعل" : "معطل"}
                     </Badge>
                   </div>
-                </div>
-              </GlassCard>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-            >
-              <GlassCard className="p-6 h-full">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-purple-400" />
-                  النشاط الأخير
-                </h3>
-                <div className="flex items-center justify-center h-32 text-white/40 text-sm font-bold">
-                  سيتم إضافة سجل النشاط قريباً
                 </div>
               </GlassCard>
             </motion.div>

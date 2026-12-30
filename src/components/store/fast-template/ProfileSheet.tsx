@@ -25,7 +25,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import AvatarUpload from "@/components/profile/AvatarUpload";
-import TelegramLinkSection from "@/components/profile/TelegramLinkSection";
 
 interface ProfileSheetProps {
   colorTheme?: string | null;
@@ -45,7 +44,6 @@ const ProfileSheet = ({ colorTheme, onBeforeOpen, open, onOpenChange, hideTrigge
   };
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [callmebotApiKey, setCallmebotApiKey] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [userId, setUserId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
@@ -88,7 +86,7 @@ const ProfileSheet = ({ colorTheme, onBeforeOpen, open, onOpenChange, hideTrigge
 
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("full_name, phone_number, callmebot_api_key, avatar_url")
+        .select("full_name, phone_number, avatar_url")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -97,7 +95,6 @@ const ProfileSheet = ({ colorTheme, onBeforeOpen, open, onOpenChange, hideTrigge
       if (profile) {
         setFullName(profile.full_name || "");
         setPhoneNumber(profile.phone_number || "");
-        setCallmebotApiKey(profile.callmebot_api_key || "");
         setAvatarUrl(profile.avatar_url || null);
       }
     } catch (error: any) {
@@ -117,8 +114,7 @@ const ProfileSheet = ({ colorTheme, onBeforeOpen, open, onOpenChange, hideTrigge
         .from("profiles")
         .update({ 
           full_name: fullName,
-          phone_number: phoneNumber,
-          callmebot_api_key: callmebotApiKey
+          phone_number: phoneNumber
         })
         .eq("id", user.id);
 
@@ -250,24 +246,6 @@ const ProfileSheet = ({ colorTheme, onBeforeOpen, open, onOpenChange, hideTrigge
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="callmebotApiKey" className="text-right block">
-                مفتاح CallMeBot API
-              </Label>
-              <Input
-                id="callmebotApiKey"
-                type="text"
-                value={callmebotApiKey}
-                onChange={(e) => setCallmebotApiKey(e.target.value)}
-                placeholder="أدخل مفتاح CallMeBot الخاص بك"
-                className="text-right"
-                dir="ltr"
-              />
-              <p className="text-xs text-muted-foreground text-right">
-                لتفعيل إشعارات WhatsApp
-              </p>
-            </div>
-
             <Button 
               type="submit" 
               className="w-full gap-2"
@@ -278,11 +256,6 @@ const ProfileSheet = ({ colorTheme, onBeforeOpen, open, onOpenChange, hideTrigge
               {isLoading ? "جاري الحفظ..." : "حفظ التغييرات"}
             </Button>
           </form>
-
-          {/* Telegram Integration */}
-          <TelegramLinkSection themeColor={themeColor} />
-
-
 
           {/* Danger Zone */}
           <div className="pt-6 border-t border-destructive/20">

@@ -15,16 +15,10 @@ verify_jwt = false
 [functions."cleanup-feedback"]
 verify_jwt = false
 
-[functions."send-whatsapp-notification"]
-verify_jwt = false
-
 [functions."calculate-daily-sales"]
 verify_jwt = false
 
 
-
-[functions."whatsapp-bot"]
-verify_jwt = false
 
 [functions."phone-auth"]
 verify_jwt = false
@@ -37,12 +31,3 @@ verify_jwt = false
 
 [functions."migrate-shared-images-to-r2"]
 verify_jwt = false
-
-
-
-[functions."telegram-link-manage"]
-verify_jwt = true
-
-[functions."telegram-webhook"]
-verify_jwt = false
-

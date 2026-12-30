@@ -7,7 +7,7 @@ import qrLogo from "@/assets/qr-logo.png";
 import PartnersSection from "@/components/partners/PartnersSection";
 import PlatformStats from "@/components/home/PlatformStats";
 import SimpleBackground from "@/components/background/SimpleBackground";
-import { QrCode, Sparkles, Zap, Shield, Users, BarChart3, Smartphone, Palette, Bell, Search, Link2, Moon, MessageCircle, RefreshCw, Settings, Camera, Globe, ChevronDown } from "lucide-react";
+import { QrCode, Sparkles, Zap, Shield, Users, BarChart3, Smartphone, Palette, Search, Link2, Moon, MessageCircle, RefreshCw, Settings, Camera, Globe, ChevronDown } from "lucide-react";
 import { useRef } from "react";
 
 const Index = () => {
@@ -31,7 +31,6 @@ const Index = () => {
     { title: "بحث متقدم", description: "بحث سريع للمنتجات", icon: Search, color: "from-indigo-400 to-blue-500" },
     { title: "رابط مخصص", description: "رابط خاص بمتجرك", icon: Link2, color: "from-rose-400 to-pink-500" },
     { title: "الوضع الليلي", description: "تبديل بين الفاتح والداكن", icon: Moon, color: "from-slate-400 to-gray-500" },
-    { title: "إشعارات WhatsApp", description: "إشعارات فورية للطلبات", icon: Bell, color: "from-green-400 to-teal-500" },
     { title: "تحديثات فورية", description: "التعديلات تظهر مباشرة", icon: RefreshCw, color: "from-cyan-400 to-blue-500" },
     { title: "لوحة تحكم", description: "إدارة كاملة من مكان واحد", icon: Settings, color: "from-purple-400 to-violet-500" },
     { title: "صور عالية الجودة", description: "رفع صور بجودة احترافية", icon: Camera, color: "from-amber-400 to-orange-500" },

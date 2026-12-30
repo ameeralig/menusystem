@@ -74,11 +74,6 @@ const FeedbackDialog = ({ isOpen, onClose, storeOwnerId, colorTheme }: FeedbackD
     setIsSubmitting(true);
 
     try {
-      const feedbackTypeText = formData.feedbackType === 'complaint' ? 'شكوى' :
-                              formData.feedbackType === 'suggestion' ? 'اقتراح' :
-                              formData.feedbackType === 'compliment' ? 'إطراء' :
-                              formData.feedbackType === 'question' ? 'استفسار' : 'ملاحظة';
-      
       const { error } = await supabase.from("feedback").insert({
         store_owner_id: storeOwnerId,
         visitor_name: formData.visitorName.trim(),
@@ -95,16 +90,6 @@ const FeedbackDialog = ({ isOpen, onClose, storeOwnerId, colorTheme }: FeedbackD
         visitor_name: formData.visitorName.trim()
       });
 
-      try {
-        await supabase.functions.invoke('send-whatsapp-notification', {
-          body: {
-            userId: storeOwnerId,
-            message: `تم استلام ${feedbackTypeText} جديد من: ${formData.visitorName}`,
-            type: 'feedback'
-          }
-        });
-      } catch {}
-      
       toast({ title: "تم الإرسال بنجاح! ✅", description: "شكراً لك على ملاحظاتك القيمة!" });
       setIsSubmitted(true);
       
