@@ -90,7 +90,7 @@ const TOAST_REMOVE_DELAY = 1000000;
 
 export const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
-export const addToRemoveQueue = (toastId: string) => {
+const addToRemoveQueue = (toastId: string) => {
   if (toastTimeouts.has(toastId)) {
     return;
   }

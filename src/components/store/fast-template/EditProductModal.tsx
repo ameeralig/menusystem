@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { optimizeImageUrl } from "@/utils/imageOptimizer";
-import { deleteOldImageIfExists } from "@/utils/storageHelpers";
 import { logUserActivity } from "@/hooks/analytics/useActivityLogger";
 import ImageRepositoryPicker from "@/components/shared/ImageRepositoryPicker";
 import { useSmartUpload } from "@/hooks/useSmartUpload";

@@ -1,5 +1,8 @@
 # سجل الإصدارات
 
+## v1.6.1 — 2026-12-30
+- Remove unused functions, unused imports and the @tailwindcss/typography package. No behaviour change.
+
 ## v1.6.0 — 2026-12-30 — حذف الزوائد
 - حذف بوت واتساب وبوت تيليغرام وقسم ربط Telegram.
 - حذف إشعارات CallMeBot وحقل مفتاحها وبطاقتها في الصفحة الرئيسية.

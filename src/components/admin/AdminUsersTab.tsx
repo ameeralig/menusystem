@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Search, RefreshCw, Filter, Users, PowerOff } from "lucide-react";
+import { Search, RefreshCw, Users, PowerOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";

@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 /**
  * دالة مساعدة لحذف تصنيف فارغ معين
  */
-export const deleteEmptyCategory = async (categoryName: string, userId: string) => {
+const deleteEmptyCategory = async (categoryName: string, userId: string) => {
   try {
     console.log(`محاولة حذف التصنيف الفارغ: ${categoryName}`);
     

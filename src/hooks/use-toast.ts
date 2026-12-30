@@ -1,7 +1,7 @@
 
 import * as React from "react"
 import { State, ToasterToast } from "./toast/toastTypes";
-import { reducer, dispatch, toastTimeouts } from "./toast/toastReducer";
+import { dispatch } from "./toast/toastReducer";
 
 let count = 0;
 

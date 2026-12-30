@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { Product, getDiscountedPrice, hasDiscount, getOriginalPrice } from "@/types/product";
 import { Edit, Trash2, Plus, Heart, Share2, Cloud, Server } from "lucide-react";
 import { optimizeImageUrl } from "@/utils/imageOptimizer";
-import { Button } from "@/components/ui/button";
 import { isSafari, isIOS } from "@/utils/browserDetect";
 import { logVisitorActivity } from "@/hooks/analytics/useActivityLogger";
 import { detectImageSource, getImageSourceLabel, getImageSourceColor } from "@/utils/imageSourceDetector";

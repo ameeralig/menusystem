@@ -1,4 +1,4 @@
-import { User, LogOut, Bell, Settings, Home } from "lucide-react";
+import { User, LogOut, Bell, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";

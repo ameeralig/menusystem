@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, ChevronRight, ChevronLeft, Send, Sparkles, X, MessageSquare } from "lucide-react";
+import { CheckCircle, ChevronRight, ChevronLeft, Send, X, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import FeedbackWizardSteps from "./FeedbackWizardSteps";

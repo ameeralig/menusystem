@@ -54,13 +54,6 @@ export const uploadToCloudflareR2 = async (
 };
 
 /**
- * التحقق مما إذا كان الملف صورة
- */
-export const isImageFile = (file: File): boolean => {
-  return file.type.startsWith('image/');
-};
-
-/**
  * تنسيق حجم الملف للعرض
  */
 export const formatBytes = (bytes: number): string => {

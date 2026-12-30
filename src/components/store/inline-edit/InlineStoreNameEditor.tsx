@@ -1,5 +1,5 @@
 import { useState, useEffect, CSSProperties } from "react";
-import { Edit2, Check, Palette, Type } from "lucide-react";
+import { Check, Palette, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/lib/supabase";

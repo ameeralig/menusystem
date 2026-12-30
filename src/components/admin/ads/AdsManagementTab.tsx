@@ -2,11 +2,9 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { Megaphone, Globe, ImagePlus, Trash2, ToggleLeft, ToggleRight, Upload, Loader2 } from "lucide-react";
+import { Megaphone, Globe, ImagePlus, Trash2, Upload, Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import GlassCard from "@/components/admin/GlassCard";
 
 interface StoreAdSettings {

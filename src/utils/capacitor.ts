@@ -5,22 +5,12 @@ import { Capacitor } from '@capacitor/core';
  */
 
 // هل التطبيق يعمل كتطبيق أصلي؟
-export const isNativePlatform = (): boolean => {
+const isNativePlatform = (): boolean => {
   return Capacitor.isNativePlatform();
 };
 
-// الحصول على المنصة الحالية
-export const getPlatform = (): string => {
-  return Capacitor.getPlatform(); // 'web' | 'ios' | 'android'
-};
-
-// هل التطبيق يعمل على iOS؟
-export const isIOS = (): boolean => {
-  return Capacitor.getPlatform() === 'ios';
-};
-
 // هل التطبيق يعمل على Android؟
-export const isAndroid = (): boolean => {
+const isAndroid = (): boolean => {
   return Capacitor.getPlatform() === 'android';
 };
 

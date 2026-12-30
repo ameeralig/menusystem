@@ -5,7 +5,6 @@ import CategoryTabs from "./CategoryTabs";
 import CompactProductCard from "./CompactProductCard";
 import ProductDetailsModal from "./ProductDetailsModal";
 import EditProductModal from "./EditProductModal";
-import EmptyCategoryMessage from "../EmptyCategoryMessage";
 import BottomActionsBar from "./BottomActionsBar";
 
 import StoreHeader from "../StoreHeader";

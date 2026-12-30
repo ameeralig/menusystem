@@ -1,16 +1,13 @@
 import { motion } from "framer-motion";
 import { 
   User, 
-  Store, 
   Mail, 
   Phone, 
   Eye, 
   Package, 
   Clock, 
   Shield, 
-  Ban, 
   Trash2, 
-  MessageCircle, 
   CheckCircle,
   ExternalLink,
   Users,

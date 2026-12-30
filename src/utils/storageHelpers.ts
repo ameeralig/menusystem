@@ -2,40 +2,13 @@
 import { supabase } from "@/lib/supabase";
 
 /**
- * حذف صورة من مستودع Supabase
- * @param bucket اسم المستودع
- * @param path المسار الكامل للملف
- * @returns نجاح أو فشل العملية
- */
-export const deleteImage = async (
-  bucket: string,
-  path: string
-): Promise<boolean> => {
-  try {
-    console.log(`محاولة حذف صورة من ${bucket}: ${path}`);
-    const { error } = await supabase.storage
-      .from(bucket)
-      .remove([path]);
-    
-    if (error) {
-      console.error("خطأ في حذف الصورة:", error);
-      throw error;
-    }
-    return true;
-  } catch (error) {
-    console.error("خطأ في حذف الصورة:", error);
-    return false;
-  }
-};
-
-/**
  * إنشاء مسار فريد للملف مع هيكل تنظيمي حسب المستخدم
  * @param userId معرّف المستخدم
  * @param folder المجلد الفرعي (اختياري)
  * @param file الملف
  * @returns المسار الفريد للملف
  */
-export const createUniqueFilePath = (userId: string, folder: string = '', file: File): string => {
+const createUniqueFilePath = (userId: string, folder: string = '', file: File): string => {
   const fileExt = file.name.split('.').pop();
   // استبدال الأحرف الخاصة والمسافات بشرطة سفلية
   const sanitizedFolder = folder ? folder.replace(/\s+/g, '_').replace(/[^\w.-]/g, '_') : '';
@@ -199,18 +172,6 @@ export const uploadImage = async (
 };
 
 /**
- * تحويل URL الصورة (مثل blob) إلى كائن File
- * @param url رابط الصورة
- * @param filename اسم الملف
- * @returns كائن File
- */
-export const urlToFile = async (url: string, filename: string): Promise<File> => {
-  const response = await fetch(url);
-  const blob = await response.blob();
-  return new File([blob], filename, { type: blob.type });
-};
-
-/**
  * إنشاء رابط مع طابع زمني (فقط عند الحاجة لإعادة التحميل)
  * @param url الرابط الأصلي
  * @param forceReload إجبار إعادة التحميل (اختياري)
@@ -249,143 +210,4 @@ export const formatImageUrl = (url: string): string => {
   
   // إرجاع الروابط الخارجية كما هي
   return url;
-};
-
-/**
- * تحسين رابط الصورة حسب المتصفح
- * Safari يحتاج معاملة خاصة للأداء الأفضل
- */
-export const getOptimizedImageUrl = (url: string | null | undefined): string => {
-  if (!url) return '';
-  
-  const formattedUrl = formatImageUrl(url);
-  
-  // للصور من Supabase، نضيف headers مناسبة عبر URL parameters
-  if (formattedUrl.includes('supabase')) {
-    // إضافة cache-control hint
-    return formattedUrl;
-  }
-  
-  return formattedUrl;
-};
-
-/**
- * فحص ما إذا كان الرابط صالح للصورة (مبسط وأسرع)
- * @param url رابط الصورة
- * @returns وعد يحل إلى صحة الرابط
- */
-export const checkImageUrl = async (url: string | null): Promise<boolean> => {
-  if (!url) return false;
-  
-  try {
-    const processedUrl = formatImageUrl(url);
-    
-    // محاولة واحدة فقط بدون retries
-    return new Promise((resolve) => {
-      const img = document.createElement('img');
-      const timeout = setTimeout(() => {
-        console.warn(`⏱️ انتهت مهلة تحميل الصورة: ${processedUrl}`);
-        resolve(false);
-      }, 3000); // 3 ثوان فقط
-      
-      img.onload = () => {
-        clearTimeout(timeout);
-        resolve(true);
-      };
-      
-      img.onerror = () => {
-        clearTimeout(timeout);
-        console.error(`❌ الصورة غير صالحة: ${processedUrl}`);
-        resolve(false);
-      };
-      
-      img.src = processedUrl;
-    });
-  } catch (error) {
-    console.error("خطأ في فحص رابط الصورة:", error);
-    return false;
-  }
-};
-
-/**
- * استخراج مسار الملف من رابط Supabase العام
- * @param url الرابط العام للصورة من Supabase
- * @param bucket اسم المستودع للتحقق
- * @returns مسار الملف (بدون اسم المستودع)
- */
-export const extractFilePathFromUrl = (url: string, bucket: string): string | null => {
-  try {
-    // البحث عن نمط URL Supabase
-    const regex = new RegExp(`/storage/v1/object/public/${bucket}/(.+?)(?:\\?|$)`);
-    const match = url.match(regex);
-    
-    if (match && match[1]) {
-      console.log(`تم استخراج مسار الملف: ${match[1]} من ${url}`);
-      return decodeURIComponent(match[1]);
-    }
-    
-    console.log(`لم يتم العثور على مسار الملف في الرابط: ${url}`);
-    return null;
-  } catch (e) {
-    console.error("خطأ في استخراج مسار الملف:", e);
-    return null;
-  }
-};
-
-/**
- * حذف الصورة القديمة من التخزين عند استبدالها
- * @param oldImageUrl رابط الصورة القديمة
- * @param bucket اسم المستودع
- * @returns نجاح أو فشل العملية
- */
-export const deleteOldImageIfExists = async (
-  oldImageUrl: string | null | undefined,
-  bucket: string = 'product-images'
-): Promise<boolean> => {
-  try {
-    // لا حاجة لحذف إذا لم تكن هناك صورة قديمة
-    if (!oldImageUrl) {
-      console.log("لا توجد صورة قديمة لحذفها");
-      return true;
-    }
-
-    // تجاهل روابط المستودع المشترك (صور shared)
-    if (oldImageUrl.includes('/shared/')) {
-      console.log("تجاهل حذف صورة من المستودع المشترك");
-      return true;
-    }
-
-    // تجاهل الروابط الخارجية (غير Supabase)
-    if (!oldImageUrl.includes('supabase.co') && !oldImageUrl.includes('supabase.in') && !oldImageUrl.includes('zqlckixwpyrwdwrsuhsg')) {
-      console.log("تجاهل حذف صورة خارجية (غير Supabase)");
-      return true;
-    }
-
-    // استخراج مسار الملف من الرابط
-    const filePath = extractFilePathFromUrl(oldImageUrl, bucket);
-    
-    if (!filePath) {
-      console.log("لم يتم العثور على مسار الملف للحذف");
-      return true;
-    }
-
-    console.log(`جاري حذف الصورة القديمة: ${filePath}`);
-    
-    const { error } = await supabase.storage
-      .from(bucket)
-      .remove([filePath]);
-
-    if (error) {
-      console.warn("تحذير: فشل حذف الصورة القديمة:", error);
-      // لا نريد إيقاف العملية بسبب فشل الحذف
-      return false;
-    }
-
-    console.log("تم حذف الصورة القديمة بنجاح");
-    return true;
-  } catch (error) {
-    console.warn("تحذير: خطأ أثناء حذف الصورة القديمة:", error);
-    // لا نريد إيقاف العملية بسبب خطأ في الحذف
-    return false;
-  }
 };

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { CartItem } from "./useCart";
-import { Order, OrderItem } from "@/types/employee";
 
 export const useOrders = () => {
   const [isCreating, setIsCreating] = useState(false);

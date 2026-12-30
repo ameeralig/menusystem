@@ -5,7 +5,7 @@ import { Edit, GripVertical } from "lucide-react";
 import CategoryImageUploadDialog from "./CategoryImageUploadDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { logVisitorActivity, logUserActivity } from "@/hooks/analytics/useActivityLogger";
+import { logVisitorActivity } from "@/hooks/analytics/useActivityLogger";
 
 interface CategoryTabsProps {
   categories: string[];

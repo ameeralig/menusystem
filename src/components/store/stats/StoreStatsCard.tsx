@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, Eye, Package, CheckCircle, Star, Sparkles, 
-  Calendar, TrendingUp, RotateCcw, BarChart3 
+  Calendar, TrendingUp, BarChart3 
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStoreStats } from "@/hooks/store/useStoreStats";

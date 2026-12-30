@@ -1,5 +1,5 @@
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import StoreSkeleton from "@/components/store/skeletons/StoreSkeleton";

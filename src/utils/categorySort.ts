@@ -39,14 +39,3 @@ export const sortCategoriesByOrder = (
     return 0;
   });
 };
-
-/**
- * الحصول على ترتيب تصنيف معين
- */
-export const getCategoryOrder = (
-  category: string,
-  categoryImages: CategoryImage[]
-): number => {
-  const image = categoryImages.find(img => img.category === category);
-  return image?.display_order ?? 999999;
-};

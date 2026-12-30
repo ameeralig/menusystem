@@ -1,9 +1,8 @@
-import React, { useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { QrCode, ArrowLeft, Download, ChevronDown, ChevronUp } from "lucide-react";
+import { QrCode, ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import QRColorController from "@/components/qr/QRColorController";
 import QRLogoUploader from "@/components/qr/QRLogoUploader";
 import QRPreview from "@/components/qr/QRPreview";
 import QRShapeController from "@/components/qr/QRShapeController";

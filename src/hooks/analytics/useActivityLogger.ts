@@ -76,14 +76,3 @@ export const logVisitorActivity = async (
     console.error('Error logging visitor activity:', error);
   }
 };
-
-// Hook لتتبع أنشطة الزائر
-export const useVisitorTracker = (storeOwnerId: string | null) => {
-  const trackAction = (actionType: VisitorActionType, actionData: Record<string, any> = {}) => {
-    if (storeOwnerId) {
-      logVisitorActivity(storeOwnerId, actionType, actionData);
-    }
-  };
-
-  return { trackAction };
-};

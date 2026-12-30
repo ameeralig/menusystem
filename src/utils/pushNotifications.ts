@@ -86,27 +86,3 @@ const handleNotificationAction = (action: any): void => {
     window.location.href = data.url;
   }
 };
-
-// إرسال إشعار محلي (للاختبار)
-export const sendLocalNotification = async (
-  title: string,
-  body: string
-): Promise<void> => {
-  if (!Capacitor.isNativePlatform()) return;
-
-  try {
-    const { LocalNotifications } = await import('@capacitor/local-notifications');
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          title,
-          body,
-          id: Date.now(),
-          schedule: { at: new Date(Date.now() + 1000) },
-        },
-      ],
-    });
-  } catch (error) {
-    console.log('Local notifications not available');
-  }
-};
